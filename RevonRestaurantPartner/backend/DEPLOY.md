@@ -58,7 +58,7 @@ orders stop changing stock. The extra fields are ignored by the existing apps.
 
 ## Serving hours
 
-Breakfast 7–11, lunch 11–16, dinner 18–23 (India time) are assumed. Change `MEAL_WINDOWS` in
+Breakfast 7–11, lunch 11–16, dinner 18–23, midnight 23–7 (India time). Nothing covers 16–18. Change `MEAL_WINDOWS` in
 `src/menuInventory.ts` and the labels in `MenuModels.kt` and `activity_dish_editor.xml`.
 
 ## Tests

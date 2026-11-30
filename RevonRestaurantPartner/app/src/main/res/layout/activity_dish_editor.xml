@@ -307,6 +307,13 @@
                 android:text="Dinner (6–11 pm)"
                 android:textColor="@color/menu_text" />
 
+            <CheckBox
+                android:id="@+id/dishMealMidnight"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Midnight (11 pm–7 am)"
+                android:textColor="@color/menu_text" />
+
             <TextView
                 style="@style/Widget.Revon.Section"
                 android:text="Variants and add-ons" />

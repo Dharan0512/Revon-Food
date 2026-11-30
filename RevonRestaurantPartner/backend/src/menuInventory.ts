@@ -27,11 +27,15 @@ const MAX_QUANTITY = 100_000;
 const MAX_IMAGE_BYTES = 400_000; // Same limit as the KYC images.
 const HISTORY_PAGE = 30;
 
-/** Serving hours in minutes after midnight, Asia/Kolkata. End is exclusive. */
+/**
+ * Serving hours in minutes after midnight, Asia/Kolkata. End is exclusive. A window that
+ * starts later than it ends runs past midnight.
+ */
 export const MEAL_WINDOWS: Record<string, [number, number]> = {
   breakfast: [7 * 60, 11 * 60],
   lunch: [11 * 60, 16 * 60],
   dinner: [18 * 60, 23 * 60],
+  midnight: [23 * 60, 7 * 60],
 };
 
 type Data = FirebaseFirestore.DocumentData;
@@ -62,7 +66,10 @@ export function inSchedule(dish: Data, at: Date): boolean {
   const windows = windowsOf(dish);
   if (windows.length === 0) return true;
   const minute = minutesInIndia(at);
-  return windows.some((w) => minute >= MEAL_WINDOWS[w][0] && minute < MEAL_WINDOWS[w][1]);
+  return windows.some((w) => {
+    const [start, end] = MEAL_WINDOWS[w];
+    return start < end ? minute >= start && minute < end : minute >= start || minute < end;
+  });
 }
 
 /** Dishes created before this module have no stock fields; they stay untracked. */

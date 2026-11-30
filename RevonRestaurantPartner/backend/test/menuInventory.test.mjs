@@ -1,4 +1,4 @@
-import {test, before, beforeEach} from "node:test";
+import {test, beforeEach, mock} from "node:test";
 import assert from "node:assert/strict";
 import {createRequire} from "node:module";
 
@@ -336,6 +336,55 @@ test("scheduled availability follows India time", async () => {
   await call(fn.setMenuItemsAvailability, {restaurantId: R, itemIds: [id], manuallyEnabled: false});
   await menu.refreshScheduledDishes(noonIst);
   assert.equal((await item(id).get()).get("isAvailable"), false);
+});
+
+/** A moment on a fixed day, given as India time. */
+const ist = (time) => new Date(`2026-12-02T${time}:00+05:30`);
+
+test("the midnight window runs from 11 pm to 7 am and the others are unchanged", () => {
+  const open = (windows, time) => menu.inSchedule({mealWindows: windows}, ist(time));
+  for (const [time, expected] of [["22:59", false], ["23:00", true], ["23:59", true], ["00:00", true],
+    ["00:30", true], ["06:59", true], ["07:00", false], ["12:00", false]]) {
+    assert.equal(open(["midnight"], time), expected, `midnight at ${time}`);
+  }
+  for (const [name, on, off] of [["breakfast", ["07:00", "10:59"], ["06:59", "11:00", "00:30"]],
+    ["lunch", ["11:00", "15:59"], ["10:59", "16:00", "00:30"]],
+    ["dinner", ["18:00", "22:59"], ["17:59", "23:00", "00:30"]]]) {
+    for (const t of on) assert.equal(open([name], t), true, `${name} at ${t}`);
+    for (const t of off) assert.equal(open([name], t), false, `${name} at ${t}`);
+  }
+  // Neighbouring windows join without a gap.
+  for (const t of ["22:59", "23:00"]) assert.equal(open(["dinner", "midnight"], t), true, t);
+  for (const t of ["06:59", "07:00"]) assert.equal(open(["midnight", "breakfast"], t), true, t);
+  const all = ["breakfast", "lunch", "dinner", "midnight"];
+  assert.equal(open(all, "17:00"), false, "4 to 6 pm is not covered by any window");
+  assert.equal(open([], "17:00"), true);
+});
+
+test("midnight can be saved, unknown windows cannot, and the menu follows the clock", async () => {
+  const id = await add({mealWindows: ["midnight"]});
+  assert.deepEqual((await item(id).get()).get("mealWindows"), ["midnight"]);
+  assert.equal((await db.doc(`restaurants/${R}`).get()).get("hasScheduledMenu"), true);
+  await fails(add({mealWindows: ["late"]}), "invalid-argument");
+  await fails(add({mealWindows: ["midnight", "midnight"]}), "invalid-argument");
+  for (const [time, expected] of [["22:59", false], ["23:00", true], ["03:00", true], ["07:00", false]]) {
+    await menu.refreshScheduledDishes(ist(time));
+    assert.equal((await item(id).get()).get("isAvailable"), expected, time);
+  }
+});
+
+test("an order at 1 am takes a midnight dish and refuses a breakfast dish", async (t) => {
+  const night = await add({mealWindows: ["midnight"], availableQuantity: 5});
+  const morning = await add({mealWindows: ["breakfast"], availableQuantity: 5});
+  await menu.refreshScheduledDishes(ist("01:00"));
+  mock.timers.enable({apis: ["Date"], now: ist("01:00").getTime()});
+  t.after(() => mock.timers.reset());
+  await order("cust", [{itemId: night, quantity: 2}]);
+  await fails(order("cust", [{itemId: morning, quantity: 1}]), "failed-precondition");
+  // The clock decides even if the menu flag is a few minutes late.
+  mock.timers.setTime(ist("07:00").getTime());
+  await fails(order("cust2", [{itemId: night, quantity: 1}]), "failed-precondition");
+  assert.deepEqual([await stock(night), await stock(morning)], [3, 5]);
 });
 
 test("history filters by dish and date, and pages without gaps or repeats", async () => {

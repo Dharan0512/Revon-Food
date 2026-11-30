@@ -26,7 +26,8 @@ enum class FoodType(val key: String, val label: String) {
 enum class MealWindow(val key: String, val label: String) {
     BREAKFAST("breakfast", "Breakfast (7–11 am)"),
     LUNCH("lunch", "Lunch (11 am–4 pm)"),
-    DINNER("dinner", "Dinner (6–11 pm)")
+    DINNER("dinner", "Dinner (6–11 pm)"),
+    MIDNIGHT("midnight", "Midnight (11 pm–7 am)")
 }
 
 enum class StockFilter(val label: String) {

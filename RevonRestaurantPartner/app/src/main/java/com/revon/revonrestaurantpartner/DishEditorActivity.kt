@@ -200,7 +200,8 @@ class DishEditorActivity : AppCompatActivity() {
     private fun mealBoxes(): Map<MealWindow, CheckBox> = mapOf(
         MealWindow.BREAKFAST to findViewById(R.id.dishMealBreakfast),
         MealWindow.LUNCH to findViewById(R.id.dishMealLunch),
-        MealWindow.DINNER to findViewById(R.id.dishMealDinner)
+        MealWindow.DINNER to findViewById(R.id.dishMealDinner),
+        MealWindow.MIDNIGHT to findViewById(R.id.dishMealMidnight)
     )
 
     private fun set(id: Int, value: String) = findViewById<EditText>(id).setText(value)

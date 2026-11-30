@@ -16,7 +16,9 @@ import androidx.test.espresso.action.ViewActions.scrollTo
 import androidx.test.espresso.assertion.ViewAssertions.matches
 import androidx.test.espresso.matcher.RootMatchers.isPlatformPopup
 import androidx.test.espresso.matcher.ViewMatchers.hasSibling
+import androidx.test.espresso.matcher.ViewMatchers.isChecked
 import androidx.test.espresso.matcher.ViewMatchers.isDisplayed
+import androidx.test.espresso.matcher.ViewMatchers.isNotChecked
 import androidx.test.espresso.matcher.ViewMatchers.isNotEnabled
 import androidx.test.espresso.matcher.ViewMatchers.withContentDescription
 import androidx.test.espresso.matcher.ViewMatchers.withId
@@ -393,5 +395,27 @@ class MenuInventoryFlowTest {
         launch<AcceptedOrdersActivity>().use { seen("0 order(s) waiting to start preparing") }
         launch<PreparingOrdersActivity>().use { seen("0 order(s)") }
         launch<ReadyForPickupOrdersActivity>().use { seen("0 order(s)") }
+    }
+
+    @Test fun midnightCanBeChosenAndStaysChosen() {
+        val id = addDish("Night Dosa", 6, "mealWindows" to listOf("breakfast"))
+        launch<DishEditorActivity>("itemId" to id).use {
+            eventually("form") { onView(withId(R.id.dishMealBreakfast)).perform(scrollTo()).check(matches(isChecked())); true }
+            onView(withId(R.id.dishMealMidnight)).perform(scrollTo()).check(matches(isNotChecked()))
+            onView(withId(R.id.dishMealMidnight)).perform(click())
+            onView(withId(R.id.dishMealBreakfast)).perform(scrollTo(), click())
+            onView(withId(R.id.dishMealMidnight)).perform(scrollTo())
+            shot("editor_midnight")
+            onView(withId(R.id.editorSave)).perform(scrollTo(), click())
+            eventually("saved") { menu().dishes.single().mealWindows == listOf("midnight") }
+        }
+        launch<DishEditorActivity>("itemId" to id).use {
+            eventually("reopened") { onView(withId(R.id.dishMealMidnight)).perform(scrollTo()).check(matches(isChecked())); true }
+            onView(withId(R.id.dishMealBreakfast)).perform(scrollTo()).check(matches(isNotChecked()))
+            // Unticking it counts as an unsaved change.
+            onView(withId(R.id.dishMealMidnight)).perform(scrollTo(), click())
+            onView(withId(R.id.editorBack)).perform(scrollTo(), click())
+            seen("Discard changes?")
+        }
     }
 }

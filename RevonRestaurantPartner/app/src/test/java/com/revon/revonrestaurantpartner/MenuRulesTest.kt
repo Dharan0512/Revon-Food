@@ -67,6 +67,13 @@ class MenuRulesTest {
         assertEquals("100", MenuRules.plain(100.0))
     }
 
+    /** Keys must match MEAL_WINDOWS on the server, which refuses any other. */
+    @Test fun mealWindowsMatchTheServer() {
+        assertEquals(listOf("breakfast", "lunch", "dinner", "midnight"), MealWindow.entries.map { it.key })
+        assertEquals("Midnight (11 pm–7 am)", MealWindow.MIDNIGHT.label)
+        assertEquals(listOf("midnight"), dish("mealWindows" to listOf("midnight")).mealWindows)
+    }
+
     @Test fun restaurantIdsAreChecked() {
         assertTrue(MenuApi.validRestaurantId("restaurant_001"))
         assertFalse(MenuApi.validRestaurantId("a/b"))
