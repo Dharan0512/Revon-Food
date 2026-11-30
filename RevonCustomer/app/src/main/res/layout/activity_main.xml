@@ -1,104 +1,123 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0A0A0A">
+    android:background="@color/revon_white"
+    android:gravity="center_horizontal"
+    android:orientation="vertical">
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:importantForAccessibility="noHideDescendants">
+
+        <ImageView
+            android:layout_width="124dp"
+            android:layout_height="124dp"
+            android:layout_gravity="center_vertical|start"
+            android:layout_marginStart="-28dp"
+            android:layout_marginBottom="70dp"
+            android:background="@drawable/bg_circle_soft"
+            android:padding="26dp"
+            android:rotation="-12"
+            android:src="@drawable/art_burger" />
+
+        <ImageView
+            android:layout_width="196dp"
+            android:layout_height="196dp"
+            android:layout_gravity="center"
+            android:background="@drawable/bg_circle_yellow"
+            android:padding="36dp"
+            android:src="@drawable/art_biryani" />
+
+        <ImageView
+            android:layout_width="116dp"
+            android:layout_height="116dp"
+            android:layout_gravity="center_vertical|end"
+            android:layout_marginTop="80dp"
+            android:layout_marginEnd="-24dp"
+            android:background="@drawable/bg_circle_soft"
+            android:padding="24dp"
+            android:rotation="10"
+            android:src="@drawable/art_beverage" />
+    </FrameLayout>
 
     <LinearLayout
-        android:id="@+id/brandSection"
-        android:layout_width="0dp"
+        android:id="@+id/loginPanel"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="center"
         android:orientation="vertical"
-        android:padding="24dp"
-        app:layout_constraintBottom_toTopOf="@id/loginSection"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+        android:paddingStart="28dp"
+        android:paddingEnd="28dp"
+        android:paddingBottom="28dp">
 
-        <TextView
+        <LinearLayout
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="REVON"
-            android:textColor="#FDD103"
-            android:textSize="52sp"
-            android:textStyle="bold"
-            android:letterSpacing="0.08"/>
+            android:layout_height="wrap_content">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="Good food. Great moments."
-            android:textColor="#CCCCCC"
-            android:textSize="15sp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Revon"
+                android:textAppearance="@style/Text.Revon.Title" />
 
-    </LinearLayout>
-
-    <LinearLayout
-        android:id="@+id/loginSection"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
-        android:layout_marginBottom="44dp"
-        android:background="#181818"
-        android:gravity="center"
-        android:orientation="vertical"
-        android:padding="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Welcome to Revon"
-            android:textColor="#FFFFFF"
-            android:textSize="24sp"
-            android:textStyle="bold"/>
+            <View
+                android:layout_width="7dp"
+                android:layout_height="7dp"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="2dp"
+                android:layout_marginBottom="6dp"
+                android:background="@drawable/bg_dot_yellow" />
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:gravity="center"
-            android:text="Discover restaurants and order your favourites."
-            android:textColor="#AAAAAA"
-            android:textSize="14sp"/>
+            android:layout_marginTop="10dp"
+            android:text="Good food,\nclose by."
+            android:textAppearance="@style/Text.Revon.Display"
+            android:textSize="38sp" />
 
-        <Button
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Fresh meals from the kitchens around you, brought to your door."
+            android:textAppearance="@style/Text.Revon.Body"
+            android:textColor="@color/revon_muted_strong" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/googleSignInButton"
+            style="@style/Widget.Revon.Button.Dark"
             android:layout_width="match_parent"
-            android:layout_height="56dp"
+            android:layout_height="wrap_content"
             android:layout_marginTop="28dp"
-            android:backgroundTint="#FDD103"
             android:text="Continue with Google"
-            android:textAllCaps="false"
-            android:textColor="#101010"
-            android:textSize="16sp"
-            android:textStyle="bold"/>
+            app:icon="@drawable/ic_google_g"
+            app:iconGravity="textStart"
+            app:iconPadding="12dp"
+            app:iconSize="20dp"
+            app:iconTint="@color/revon_white" />
 
-        <ProgressBar
+        <com.google.android.material.progressindicator.LinearProgressIndicator
             android:id="@+id/loginProgress"
-            android:layout_width="36dp"
-            android:layout_height="36dp"
-            android:layout_marginTop="16dp"
-            android:indeterminateTint="#FDD103"
-            android:visibility="gone"/>
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:indeterminate="true"
+            android:visibility="gone"
+            app:indicatorColor="@color/revon_yellow"
+            app:trackColor="@color/revon_border" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="14dp"
             android:gravity="center"
-            android:text="Secure sign-in powered by Google"
-            android:textColor="#888888"
-            android:textSize="12sp"/>
-
+            android:text="Secure sign-in with your Google account"
+            android:textAppearance="@style/Text.Revon.Caption" />
     </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

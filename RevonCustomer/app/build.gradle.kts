@@ -55,6 +55,12 @@ dependencies {
     implementation("com.google.firebase:firebase-functions")
     implementation("com.google.firebase:firebase-messaging")
 
+    // Redesign: lists, carousel, pull to refresh and dish photos
+    implementation("androidx.recyclerview:recyclerview:1.3.2")
+    implementation("androidx.viewpager2:viewpager2:1.1.0")
+    implementation("androidx.swiperefreshlayout:swiperefreshlayout:1.1.0")
+    implementation("com.github.bumptech.glide:glide:4.16.0")
+
     // International phone number parsing and validation (no OTP or SMS)
     implementation("com.googlecode.libphonenumber:libphonenumber:8.13.55")
 

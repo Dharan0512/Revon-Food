@@ -1,254 +1,206 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/orderDetailsRoot"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:background="#FFFFFF">
+    android:background="@color/revon_white"
+    android:orientation="vertical">
 
-    <TextView
-        android:id="@+id/orderDetailsBackButton"
-        android:layout_width="match_parent"
-        android:layout_height="56dp"
-        android:gravity="center_vertical"
-        android:paddingStart="20dp"
-        android:paddingEnd="20dp"
-        android:text="← Back"
-        android:textColor="#111111"
-        android:textSize="18sp"/>
+    <include layout="@layout/view_screen_header" />
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:layout_height="match_parent">
 
         <LinearLayout
+            android:id="@+id/orderDetailsRoot"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="Order Details"
-                android:textSize="28sp"
-                android:textStyle="bold"
-                android:textColor="#111111"/>
-
-            <TextView
-                android:id="@+id/orderDetailsStatusText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Loading order details..."
-                android:textColor="#666666"
-                android:textSize="14sp"/>
+            android:paddingStart="@dimen/gutter"
+            android:paddingEnd="@dimen/gutter"
+            android:paddingBottom="32dp">
 
             <LinearLayout
+                android:id="@+id/orderSkeleton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="#FFF8D6"
+                android:orientation="vertical" />
+
+            <com.revon.revoncustomer.ui.StateView
+                android:id="@+id/orderState"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/orderContent"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="18dp">
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/orderHero"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:background="@drawable/bg_ink"
+                    android:gravity="center_vertical"
+                    android:padding="22dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/orderDetailsOrderStatus"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:accessibilityLiveRegion="polite"
+                            android:textAppearance="@style/Text.Revon.Title"
+                            android:textColor="@color/revon_white" />
+
+                        <TextView
+                            android:id="@+id/orderDetailsStatusText"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="4dp"
+                            android:textAppearance="@style/Text.Revon.Body"
+                            android:textColor="#CCCCCC" />
+                    </LinearLayout>
+
+                    <ImageView
+                        android:id="@+id/orderHeroIcon"
+                        android:layout_width="60dp"
+                        android:layout_height="60dp"
+                        android:layout_marginStart="14dp"
+                        android:background="@drawable/bg_circle_yellow"
+                        android:importantForAccessibility="no"
+                        android:padding="16dp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/orderDeliveryOtpContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/bg_yellow_soft"
+                    android:orientation="vertical"
+                    android:padding="20dp"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Delivery code"
+                        android:textAppearance="@style/Text.Revon.Subtitle" />
+
+                    <TextView
+                        android:id="@+id/orderDeliveryOtpCode"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:letterSpacing="0.3"
+                        android:text="••••••"
+                        android:textAppearance="@style/Text.Revon.Display" />
+
+                    <TextView
+                        android:id="@+id/orderDeliveryOtpMessage"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="@style/Text.Revon.Caption" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/orderOtpButton"
+                        style="@style/Widget.Revon.Button.Dark"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:text="Get delivery code" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/orderTrackingContainer"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:orientation="vertical" />
 
                 <TextView
                     android:id="@+id/orderDetailsRestaurantName"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="Restaurant"
-                    android:textColor="#111111"
-                    android:textSize="21sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:id="@+id/orderDetailsOrderId"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Order ID"
-                    android:textColor="#555555"
-                    android:textSize="12sp"/>
+                    android:layout_marginTop="28dp"
+                    android:textAppearance="@style/Text.Revon.Title" />
 
                 <TextView
                     android:id="@+id/orderDetailsDate"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:text="Order date"
-                    android:textColor="#555555"
-                    android:textSize="14sp"/>
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="@style/Text.Revon.Caption" />
 
-                <TextView
-                    android:id="@+id/orderDetailsOrderStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Status: Placed"
-                    android:textColor="#111111"
-                    android:textSize="17sp"
-                    android:textStyle="bold"/>
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="Track Your Order"
-                android:textColor="#111111"
-                android:textSize="21sp"
-                android:textStyle="bold"/>
-
-            <LinearLayout
-                android:id="@+id/orderTrackingContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:orientation="vertical"
-                android:background="#F7F7F7"
-                android:padding="18dp">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Tracking updates will appear here."
-                    android:textColor="#777777"
-                    android:textSize="15sp"/>
-
-            </LinearLayout>
-
-            <!-- Delivery OTP section.
-                 Hidden until the secure OTP feature is connected. -->
-            <LinearLayout
-                android:id="@+id/orderDeliveryOtpContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:background="#FFF8D6"
-                android:orientation="vertical"
-                android:padding="18dp"
-                android:visibility="gone">
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Delivery Verification"
-                    android:textColor="#111111"
-                    android:textSize="20sp"
-                    android:textStyle="bold"/>
-
-                <TextView
+                <LinearLayout
+                    android:id="@+id/orderDetailsItemsContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="10dp"
-                    android:text="Your delivery verification code"
-                    android:textColor="#555555"
-                    android:textSize="14sp"/>
+                    android:orientation="vertical" />
 
-                <TextView
-                    android:id="@+id/orderDeliveryOtpCode"
+                <LinearLayout
+                    android:id="@+id/orderBill"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:gravity="center"
-                    android:padding="18dp"
-                    android:background="#FFFFFF"
-                    android:text="••••••"
-                    android:textColor="#111111"
-                    android:textSize="30sp"
-                    android:textStyle="bold"
-                    android:letterSpacing="0.12"/>
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_soft"
+                    android:orientation="vertical"
+                    android:padding="18dp" />
 
                 <TextView
-                    android:id="@+id/orderDeliveryOtpMessage"
+                    android:id="@+id/orderAddressTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="Share this code with the delivery partner only after receiving your food."
-                    android:textColor="#555555"
-                    android:textSize="14sp"/>
+                    android:layout_marginTop="24dp"
+                    android:text="Delivering to"
+                    android:textAppearance="@style/Text.Revon.Heading" />
 
+                <TextView
+                    android:id="@+id/orderDetailsAddress"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:textAppearance="@style/Text.Revon.Body" />
+
+                <TextView
+                    android:id="@+id/orderDetailsOrderId"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:textAppearance="@style/Text.Revon.Caption"
+                    android:textIsSelectable="true" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/orderReorder"
+                    style="@style/Widget.Revon.Button"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Reorder"
+                    android:visibility="gone" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/orderCancel"
+                    style="@style/Widget.Revon.Button.Danger"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="24dp"
+                    android:text="Cancel order"
+                    android:visibility="gone" />
             </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="Items Ordered"
-                android:textColor="#111111"
-                android:textSize="21sp"
-                android:textStyle="bold"/>
-
-            <LinearLayout
-                android:id="@+id/orderDetailsItemsContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:orientation="vertical"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="Delivery Address"
-                android:textColor="#111111"
-                android:textSize="21sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:id="@+id/orderDetailsAddress"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:text="Delivery address"
-                android:textColor="#555555"
-                android:textSize="15sp"/>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="Payment Summary"
-                android:textColor="#111111"
-                android:textSize="21sp"
-                android:textStyle="bold"/>
-
-            <TextView
-                android:id="@+id/orderDetailsPaymentMethod"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                android:text="Payment Method: COD"
-                android:textColor="#555555"
-                android:textSize="15sp"/>
-
-            <TextView
-                android:id="@+id/orderDetailsPaymentStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:text="Payment Status: Pending"
-                android:textColor="#555555"
-                android:textSize="15sp"/>
-
-            <TextView
-                android:id="@+id/orderDetailsTotal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:padding="16dp"
-                android:background="#FFD21A"
-                android:text="Total: ₹0.00"
-                android:textColor="#111111"
-                android:textSize="20sp"
-                android:textStyle="bold"/>
-
         </LinearLayout>
-
-    </ScrollView>
-
+    </androidx.core.widget.NestedScrollView>
 </LinearLayout>

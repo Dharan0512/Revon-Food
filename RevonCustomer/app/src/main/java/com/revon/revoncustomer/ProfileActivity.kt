@@ -1,84 +1,42 @@
 package com.revon.revoncustomer
 
-import android.app.AlertDialog
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.text.InputType
-import android.view.Gravity
 import android.view.View
-import android.widget.Button
-import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ProgressBar
-import android.widget.ScrollView
+import android.widget.Space
 import android.widget.TextView
-import android.widget.Toast
-import androidx.appcompat.app.AppCompatActivity
+import com.google.android.material.textfield.TextInputLayout
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
+import com.revon.revoncustomer.ui.RevonActivity
+import com.revon.revoncustomer.ui.RevonSheet
+import com.revon.revoncustomer.ui.StateView
+import com.revon.revoncustomer.ui.applyInsets
+import com.revon.revoncustomer.ui.comfortableWidth
+import com.revon.revoncustomer.ui.fillSkeleton
+import com.revon.revoncustomer.ui.friendly
+import com.revon.revoncustomer.ui.heading
+import com.revon.revoncustomer.ui.sheetRow
+import com.revon.revoncustomer.ui.snack
 
-class ProfileActivity : AppCompatActivity() {
+/** Account details: name and mobile can change, email belongs to Google. */
+class ProfileActivity : RevonActivity() {
 
     private val auth = FirebaseAuth.getInstance()
     private val db = FirebaseFirestore.getInstance()
-    private lateinit var nameText: TextView
-    private lateinit var emailText: TextView
-    private lateinit var phoneText: TextView
-    private lateinit var progress: ProgressBar
+    private lateinit var content: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        title = "REVON — My Profile"
-
-        val root = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(dp(22), dp(22), dp(22), dp(22))
-            setBackgroundColor(Color.WHITE)
-        }
-        val scroll = ScrollView(this).apply { addView(root) }
-        setContentView(scroll)
-
-        root.addView(TextView(this).apply {
-            text = "My Profile"
-            textSize = 26f
-            setTextColor(Color.BLACK)
-            setPadding(0, 0, 0, dp(20))
-        })
-
-        progress = ProgressBar(this).apply { visibility = View.GONE }
-        root.addView(progress, LinearLayout.LayoutParams(dp(44), dp(44)).apply {
-            gravity = Gravity.CENTER_HORIZONTAL
-        })
-
-        root.addView(heading("Name"))
-        nameText = valueText()
-        root.addView(nameText)
-        root.addView(actionButton("Edit Name") { editName() })
-
-        root.addView(heading("Google Email"))
-        emailText = valueText()
-        root.addView(emailText)
-        root.addView(TextView(this).apply {
-            text = "Email is managed by your Google account."
-            textSize = 12f
-            setTextColor(Color.DKGRAY)
-        })
-
-        root.addView(heading("Mobile Number"))
-        phoneText = valueText()
-        root.addView(phoneText)
-        root.addView(TextView(this).apply {
-            text = "Format validated only — number ownership is not verified."
-            textSize = 12f
-            setTextColor(Color.DKGRAY)
-        })
-        root.addView(actionButton("Change Mobile Number") {
-            startActivity(Intent(this, MobileNumberActivity::class.java))
-        })
-
-        root.addView(actionButton("Back to Home") { finish() })
-        root.addView(actionButton("Sign Out") { confirmSignOut() })
+        setContentView(R.layout.activity_simple)
+        findViewById<View>(R.id.simpleContent).comfortableWidth()
+        applyInsets(findViewById(R.id.screenHeader), findViewById(R.id.simpleContent))
+        findViewById<TextView>(R.id.screenTitle).apply { text = "Account details"; heading(this) }
+        findViewById<View>(R.id.screenBack).setOnClickListener { finish() }
+        content = findViewById(R.id.simpleContent)
+        content.fillSkeleton(3, 64)
     }
 
     override fun onResume() {
@@ -91,74 +49,66 @@ class ProfileActivity : AppCompatActivity() {
             openLogin()
             return
         }
-        progress.visibility = View.VISIBLE
         db.collection("customers").document(user.uid).get()
             .addOnSuccessListener { doc ->
                 if (isFinishing || isDestroyed) return@addOnSuccessListener
-                progress.visibility = View.GONE
+                content.removeAllViews()
                 if (!doc.exists()) {
-                    toast("Customer profile not found")
+                    content.addView(StateView(this).apply {
+                        set(R.drawable.art_offline, "Profile not found", "Sign out and sign in again to set it up.")
+                    })
                     return@addOnSuccessListener
                 }
-                nameText.text = doc.getString("name").orEmpty().ifBlank { "Not provided" }
-                emailText.text = doc.getString("email").orEmpty().ifBlank { user.email.orEmpty() }
-                phoneText.text = doc.getString("phone").orEmpty().ifBlank { "Not added" }
+                val name = doc.getString("name").orEmpty()
+                content.addView(sheetRow(this, R.drawable.ic_user, "Name", name.ifBlank { "Not provided" }) { editName(name) })
+                content.addView(sheetRow(this, R.drawable.ic_phone, "Mobile number", doc.getString("phone").orEmpty().ifBlank { "Not added" }) {
+                    startActivity(Intent(this, MobileNumberActivity::class.java).putExtra("editing", true))
+                })
+                content.addView(sheetRow(this, R.drawable.ic_google_g, "Google email",
+                    doc.getString("email").orEmpty().ifBlank { user.email.orEmpty() } + "\nManaged by your Google account", Space(this)) {}.apply {
+                    isClickable = false
+                    isFocusable = false
+                })
             }
             .addOnFailureListener { error ->
                 if (isFinishing || isDestroyed) return@addOnFailureListener
-                progress.visibility = View.GONE
-                toast("Unable to load profile: ${error.localizedMessage}")
+                content.removeAllViews()
+                content.addView(StateView(this).apply {
+                    set(R.drawable.art_offline, "Profile could not load", error.friendly(), "Try again") { loadProfile() }
+                })
             }
     }
 
-    private fun editName() {
+    private fun editName(current: String) {
         val user = auth.currentUser ?: return
-        val input = EditText(this).apply {
-            setSingleLine(true)
+        val field = layoutInflater.inflate(R.layout.view_field, null) as TextInputLayout
+        field.hint = "Name"
+        field.editText!!.apply {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
-            setText(nameText.text.toString().takeUnless { it == "Not provided" }.orEmpty())
+            setText(current)
             selectAll()
         }
-        val dialog = AlertDialog.Builder(this)
-            .setTitle("Edit Name")
-            .setView(input)
-            .setPositiveButton("Save", null)
-            .setNegativeButton("Cancel", null)
-            .create()
-        dialog.setOnShowListener {
-            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-                val name = input.text.toString().trim()
-                if (name.length !in 2..80) {
-                    input.error = "Name must contain 2–80 characters"
-                    return@setOnClickListener
-                }
-                dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = false
-                db.collection("customers").document(user.uid)
-                    .update("name", name)
+        val sheet = RevonSheet(this, "Your name").add(field, 12)
+        sheet.button("Save") { button ->
+            val name = field.editText!!.text.toString().trim()
+            field.error = if (name.length !in 2..80) "Enter 2–80 characters" else null
+            if (field.error == null) {
+                button.isEnabled = false
+                db.collection("customers").document(user.uid).update("name", name)
                     .addOnSuccessListener {
-                        nameText.text = name
-                        toast("Name updated")
-                        dialog.dismiss()
+                        sheet.dialog.dismiss()
+                        if (!isFinishing && !isDestroyed) {
+                            content.snack("Name updated")
+                            loadProfile()
+                        }
                     }
-                    .addOnFailureListener { error ->
-                        dialog.getButton(AlertDialog.BUTTON_POSITIVE).isEnabled = true
-                        toast("Could not update name: ${error.localizedMessage}")
+                    .addOnFailureListener {
+                        button.isEnabled = true
+                        field.error = it.friendly()
                     }
             }
-        }
-        dialog.show()
-    }
-
-    private fun confirmSignOut() {
-        AlertDialog.Builder(this)
-            .setTitle("Sign out of REVON?")
-            .setMessage("Your existing orders will remain saved in your account.")
-            .setPositiveButton("Sign Out") { _, _ ->
-                auth.signOut()
-                openLogin()
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
+            false
+        }.show()
     }
 
     private fun openLogin() {
@@ -167,26 +117,4 @@ class ProfileActivity : AppCompatActivity() {
         })
         finish()
     }
-
-    private fun heading(label: String) = TextView(this).apply {
-        text = label
-        textSize = 14f
-        setTextColor(Color.DKGRAY)
-        setPadding(0, dp(14), 0, dp(5))
-    }
-
-    private fun valueText() = TextView(this).apply {
-        text = "Loading..."
-        textSize = 18f
-        setTextColor(Color.BLACK)
-        setPadding(0, 0, 0, dp(5))
-    }
-
-    private fun actionButton(label: String, action: () -> Unit) = Button(this).apply {
-        text = label
-        setOnClickListener { action() }
-    }
-
-    private fun toast(message: String) = Toast.makeText(this, message, Toast.LENGTH_LONG).show()
-    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }

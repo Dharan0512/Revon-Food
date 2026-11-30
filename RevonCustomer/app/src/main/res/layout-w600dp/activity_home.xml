@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/revon_white"
+    android:orientation="horizontal">
+
+    <com.google.android.material.navigationrail.NavigationRailView
+        android:id="@+id/mainNav"
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:background="@color/revon_white"
+        app:itemActiveIndicatorStyle="@style/Widget.Revon.NavIndicator"
+        app:itemIconTint="@color/revon_nav_item"
+        app:itemTextAppearanceActive="@style/Text.Revon.Nav"
+        app:itemTextAppearanceInactive="@style/Text.Revon.Nav"
+        app:itemTextColor="@color/revon_nav_item"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/main_nav"
+        app:menuGravity="center" />
+
+    <View
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="@color/revon_border" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <FrameLayout
+            android:id="@+id/mainContent"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <include layout="@layout/view_cart_bar" />
+    </LinearLayout>
+</LinearLayout>

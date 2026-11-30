@@ -5,17 +5,11 @@ import android.os.Bundle
 import android.util.Log
 import android.view.View
 import android.widget.Button
-import android.widget.ProgressBar
 import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
@@ -28,30 +22,22 @@ import kotlinx.coroutines.withContext
 import android.content.Intent
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.i18n.phonenumbers.PhoneNumberUtil
+import com.revon.revoncustomer.ui.RevonActivity
+import com.revon.revoncustomer.ui.applyInsets
+import com.revon.revoncustomer.ui.comfortableWidth
 
-class MainActivity : AppCompatActivity() {
+class MainActivity : RevonActivity() {
 
     private lateinit var auth: FirebaseAuth
     private lateinit var credentialManager: CredentialManager
     private lateinit var googleButton: Button
-    private lateinit var progressBar: ProgressBar
+    private lateinit var progressBar: View
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
-
-        ViewCompat.setOnApplyWindowInsetsListener(
-            findViewById(R.id.main)
-        ) { view, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars()
-            )
-            view.setPadding(
-                bars.left, bars.top, bars.right, bars.bottom
-            )
-            insets
-        }
+        findViewById<View>(R.id.loginPanel).comfortableWidth()
+        applyInsets(findViewById(R.id.main), findViewById(R.id.loginPanel))
 
         auth = FirebaseAuth.getInstance()
         credentialManager = CredentialManager.create(this)

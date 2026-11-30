@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_row_ripple"
+    android:clickable="true"
+    android:focusable="true"
+    android:orientation="horizontal"
+    android:paddingStart="@dimen/gutter"
+    android:paddingTop="18dp"
+    android:paddingEnd="@dimen/gutter"
+    android:paddingBottom="18dp">
+
+    <LinearLayout
+        android:id="@+id/rowTextBlock"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="16dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <com.revon.revoncustomer.ui.FoodMarkView
+                android:id="@+id/rowMark"
+                android:layout_width="16dp"
+                android:layout_height="16dp" />
+
+            <TextView
+                android:id="@+id/rowBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:paddingStart="8dp"
+                android:paddingTop="3dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="3dp"
+                android:textAppearance="@style/Text.Revon.Micro" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/rowName"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textAppearance="@style/Text.Revon.Subtitle" />
+
+        <TextView
+            android:id="@+id/rowRestaurant"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:ellipsize="end"
+            android:maxLines="1"
+            android:textAppearance="@style/Text.Revon.Caption" />
+
+        <TextView
+            android:id="@+id/rowPrice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:textAppearance="@style/Text.Revon.Subtitle" />
+
+        <TextView
+            android:id="@+id/rowDescription"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:ellipsize="end"
+            android:maxLines="2"
+            android:textAppearance="@style/Text.Revon.Caption" />
+
+        <TextView
+            android:id="@+id/rowLeft"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:textAppearance="@style/Text.Revon.Caption"
+            android:textColor="@color/revon_error" />
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="128dp"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/rowImage"
+            android:layout_width="128dp"
+            android:layout_height="116dp"
+            android:background="@color/revon_soft"
+            android:importantForAccessibility="no"
+            app:shapeAppearanceOverlay="@style/Shape.Revon.Medium" />
+
+        <com.revon.revoncustomer.ui.StepperView
+            android:id="@+id/rowStepper"
+            android:layout_width="104dp"
+            android:layout_height="42dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="94dp"
+            android:elevation="2dp" />
+
+        <TextView
+            android:id="@+id/rowUnavailable"
+            android:layout_width="104dp"
+            android:layout_height="42dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="94dp"
+            android:background="@drawable/bg_outline"
+            android:gravity="center"
+            android:textAppearance="@style/Text.Revon.Caption" />
+    </FrameLayout>
+</LinearLayout>

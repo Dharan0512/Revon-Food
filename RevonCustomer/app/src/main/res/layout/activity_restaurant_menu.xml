@@ -1,88 +1,220 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/menuRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:background="@color/revon_white"
+    android:orientation="vertical">
 
-    <LinearLayout
-        android:layout_width="0dp"
-        android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="20dp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+    <include layout="@layout/view_screen_header" />
 
-        <TextView
-            android:id="@+id/backButton"
-            android:layout_width="wrap_content"
-            android:layout_height="48dp"
-            android:gravity="center_vertical"
-            android:text="← Back"
-            android:textColor="#111111"
-            android:textSize="18sp"
-            android:clickable="true"
-            android:focusable="true"/>
+    <androidx.coordinatorlayout.widget.CoordinatorLayout
+        android:id="@+id/menuCoordinator"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <TextView
-            android:id="@+id/restaurantNameText"
+        <com.google.android.material.appbar.AppBarLayout
+            android:id="@+id/menuAppBar"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="Restaurant"
-            android:textColor="#111111"
-            android:textSize="27sp"
-            android:textStyle="bold"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="MENU"
-            android:textColor="#D5A900"
-            android:textSize="14sp"
-            android:textStyle="bold"/>
-
-        <ScrollView
-            android:layout_width="match_parent"
-            android:layout_height="0dp"
-            android:layout_weight="1"
-            android:layout_marginTop="18dp"
-            android:fillViewport="true">
+            android:background="@color/revon_white"
+            app:elevation="0dp"
+            app:liftOnScroll="false">
 
             <LinearLayout
-                android:id="@+id/menuContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                app:layout_scrollFlags="scroll">
 
-                <TextView
-                    android:id="@+id/menuStatus"
+                <com.google.android.material.imageview.ShapeableImageView
+                    android:id="@+id/menuCover"
+                    android:layout_width="match_parent"
+                    android:layout_height="196dp"
+                    android:layout_marginStart="16dp"
+                    android:layout_marginTop="6dp"
+                    android:layout_marginEnd="16dp"
+                    android:background="@color/revon_soft"
+                    android:importantForAccessibility="no"
+                    app:shapeAppearanceOverlay="@style/Shape.Revon.Large" />
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:padding="24dp"
-                    android:text="Loading menu..."
-                    android:textColor="#777777"
-                    android:textSize="15sp"/>
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/gutter"
+                    android:paddingTop="18dp"
+                    android:paddingEnd="@dimen/gutter"
+                    android:paddingBottom="10dp">
 
+                    <TextView
+                        android:id="@+id/menuName"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/Text.Revon.Display" />
+
+                    <TextView
+                        android:id="@+id/menuCuisine"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:textAppearance="@style/Text.Revon.Body"
+                        android:textColor="@color/revon_muted_strong" />
+
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/menuFacts"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        app:chipSpacingHorizontal="8dp"
+                        app:chipSpacingVertical="8dp" />
+
+                    <TextView
+                        android:id="@+id/menuDescription"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp"
+                        android:textAppearance="@style/Text.Revon.Body" />
+
+                    <TextView
+                        android:id="@+id/menuAddress"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:textAppearance="@style/Text.Revon.Caption" />
+
+                    <TextView
+                        android:id="@+id/menuClosed"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:background="@drawable/bg_error_soft"
+                        android:padding="14dp"
+                        android:text="Closed right now. You can browse the menu, but ordering opens when the restaurant does."
+                        android:textAppearance="@style/Text.Revon.Caption"
+                        android:textColor="@color/revon_error"
+                        android:visibility="gone" />
+                </LinearLayout>
             </LinearLayout>
 
-        </ScrollView>
+            <LinearLayout
+                android:id="@+id/menuPinned"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@color/revon_white"
+                android:orientation="vertical"
+                android:visibility="gone">
 
-        <Button
-            android:id="@+id/viewCartButton"
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:paddingStart="@dimen/gutter"
+                    android:paddingEnd="14dp">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="50dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_soft"
+                        android:gravity="center_vertical"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="8dp">
+
+                        <ImageView
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_search" />
+
+                        <EditText
+                            android:id="@+id/menuSearch"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:layout_marginStart="10dp"
+                            android:background="@null"
+                            android:hint="Search this menu"
+                            android:imeOptions="actionSearch"
+                            android:importantForAutofill="no"
+                            android:inputType="text"
+                            android:maxLength="50"
+                            android:textAppearance="@style/Text.Revon.Body"
+                            android:textColorHint="@color/revon_muted_strong" />
+                    </LinearLayout>
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/menuVeg"
+                        style="@style/Widget.Revon.Chip"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:text="Veg only" />
+                </LinearLayout>
+
+                <com.google.android.material.tabs.TabLayout
+                    android:id="@+id/menuTabs"
+                    android:layout_width="match_parent"
+                    android:layout_height="48dp"
+                    android:background="@color/revon_white"
+                    app:tabIndicatorColor="@color/revon_yellow"
+                    app:tabIndicatorFullWidth="false"
+                    app:tabIndicatorHeight="4dp"
+                    app:tabMode="scrollable"
+                    app:tabPaddingEnd="14dp"
+                    app:tabPaddingStart="14dp"
+                    app:tabSelectedTextColor="@color/revon_ink"
+                    app:tabTextAppearance="@style/Text.Revon.Label"
+                    app:tabTextColor="@color/revon_muted_strong" />
+            </LinearLayout>
+        </com.google.android.material.appbar.AppBarLayout>
+
+        <FrameLayout
             android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="12dp"
-            android:text="View Cart"
-            android:textAllCaps="false"
-            android:textColor="#111111"
-            android:backgroundTint="#FDD103"/>
+            android:layout_height="match_parent"
+            app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/menuContainer"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clipToPadding="false"
+                android:paddingBottom="24dp" />
+
+            <com.revon.revoncustomer.ui.OverlayScrollView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:id="@+id/menuSkeleton"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingStart="@dimen/gutter"
+                        android:paddingEnd="@dimen/gutter" />
+
+                    <com.revon.revoncustomer.ui.StateView
+                        android:id="@+id/menuState"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:visibility="gone" />
+                </LinearLayout>
+            </com.revon.revoncustomer.ui.OverlayScrollView>
+        </FrameLayout>
+    </androidx.coordinatorlayout.widget.CoordinatorLayout>
+
+    <LinearLayout
+        android:id="@+id/menuBottom"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <include layout="@layout/view_cart_bar" />
     </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>

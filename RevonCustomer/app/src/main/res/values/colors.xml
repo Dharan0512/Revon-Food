@@ -2,4 +2,22 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Revon brand. Yellow is for primary actions and highlights, always with ink on it. -->
+    <color name="revon_white">#FFFFFF</color>
+    <color name="revon_yellow">#FFD52A</color>
+    <color name="revon_yellow_soft">#FFF6D1</color>
+    <color name="revon_ink">#171717</color>
+    <color name="revon_soft">#F8F8F6</color>
+    <color name="revon_muted">#777777</color>
+    <!-- #777777 is 4.5:1 on white; this keeps small text readable on the soft background. -->
+    <color name="revon_muted_strong">#666666</color>
+    <color name="revon_border">#EEEEEE</color>
+    <color name="revon_success">#16834A</color>
+    <color name="revon_success_soft">#E8F4ED</color>
+    <color name="revon_error">#DC3545</color>
+    <color name="revon_error_soft">#FCEBED</color>
+    <color name="revon_egg">#B7791F</color>
+    <color name="revon_disabled">#BDBDBD</color>
+    <color name="revon_ripple">#1F171717</color>
 </resources>
