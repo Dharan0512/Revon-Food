@@ -1,0 +1,21 @@
+{
+  "name": "revon-menu-inventory-addon",
+  "private": true,
+  "description": "Menu & Inventory Cloud Functions add-on. See DEPLOY.md.",
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "build": "tsc --noEmit",
+    "harness": "node scripts/make-harness.mjs && tsc -p tsconfig.harness.json && node scripts/harness-package.mjs",
+    "test": "npm run harness && firebase emulators:exec --config firebase.emulator.json --project demo-revon --only firestore,storage \"node --test --test-concurrency=1 test/menuInventory.test.mjs\"",
+    "emulators": "npm run harness && firebase emulators:start --config firebase.emulator.json --project demo-revon"
+  },
+  "dependencies": {
+    "firebase-admin": "13.10.0",
+    "firebase-functions": "7.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "firebase-tools": "13.35.1",
+    "typescript": "^5.6.0"
+  }
+}

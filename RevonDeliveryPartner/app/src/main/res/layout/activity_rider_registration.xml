@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:background="#FAF9F6">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="REVON"
+            android:textColor="#151515"
+            android:textSize="30sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DELIVERY PARTNER"
+            android:textColor="#777777"
+            android:textSize="13sp"
+            android:layout_marginTop="2dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Become a delivery partner"
+            android:textColor="#151515"
+            android:textSize="27sp"
+            android:textStyle="bold"
+            android:layout_marginTop="38dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Enter your basic details to begin your rider registration."
+            android:textColor="#666666"
+            android:textSize="15sp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="32dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="FULL NAME"
+            android:textColor="#333333"
+            android:textStyle="bold"
+            android:textSize="12sp"/>
+
+        <EditText
+            android:id="@+id/etFullName"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:hint="Enter your full name"
+            android:inputType="textPersonName"
+            android:singleLine="true"
+            android:padding="12dp"
+            android:backgroundTint="#D5CFC1"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="MOBILE NUMBER"
+            android:textColor="#333333"
+            android:textStyle="bold"
+            android:textSize="12sp"
+            android:layout_marginTop="26dp"/>
+
+        <EditText
+            android:id="@+id/etMobileNumber"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:hint="10-digit mobile number"
+            android:inputType="phone"
+            android:maxLength="10"
+            android:singleLine="true"
+            android:padding="12dp"
+            android:backgroundTint="#D5CFC1"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="GOOGLE EMAIL"
+            android:textColor="#333333"
+            android:textStyle="bold"
+            android:textSize="12sp"
+            android:layout_marginTop="26dp"/>
+
+        <TextView
+            android:id="@+id/tvEmail"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="8dp"
+            android:gravity="center_vertical"
+            android:padding="12dp"
+            android:textColor="#555555"
+            android:textSize="15sp"
+            android:background="#F0EEE8"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Your Google email is verified through Firebase Authentication."
+            android:textColor="#888888"
+            android:textSize="12sp"
+            android:layout_marginTop="8dp"/>
+
+        <LinearLayout
+            android:id="@+id/kycDocumentsContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="30dp"
+            android:orientation="vertical" />
+
+        <Button
+            android:id="@+id/btnContinue"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="42dp"
+            android:text="Continue"
+            android:textAllCaps="false"
+            android:textStyle="bold"
+            android:textColor="#111111"
+            android:backgroundTint="#FDD103"/>
+
+    </LinearLayout>
+
+</ScrollView>

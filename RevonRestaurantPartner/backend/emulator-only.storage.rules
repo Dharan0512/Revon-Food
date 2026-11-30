@@ -1,0 +1,3 @@
+// Local emulator only. Not the live rules; never deploy this file.
+rules_version = '2';
+service firebase.storage { match /b/{b}/o { match /{p=**} { allow read, write: if false; } } }

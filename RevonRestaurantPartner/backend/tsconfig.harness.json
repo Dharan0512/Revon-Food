@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {"rootDir": ".harness/src", "outDir": ".harness/lib", "noUnusedLocals": false},
+  "include": [".harness/src"]
+}

@@ -1,0 +1,13 @@
+{
+  "functions": [{"source": ".harness", "codebase": "emulator-only"}],
+  "firestore": {"rules": "emulator-only.firestore.rules"},
+  "storage": {"rules": "emulator-only.storage.rules"},
+  "emulators": {
+    "auth": {"port": 9099, "host": "127.0.0.1"},
+    "functions": {"port": 5001, "host": "127.0.0.1"},
+    "firestore": {"port": 8080, "host": "127.0.0.1"},
+    "storage": {"port": 9199, "host": "127.0.0.1"},
+    "ui": {"enabled": false},
+    "singleProjectMode": true
+  }
+}
