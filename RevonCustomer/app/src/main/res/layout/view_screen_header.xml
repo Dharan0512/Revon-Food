@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/screenHeader"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/revon_white"
+    android:gravity="center_vertical"
+    android:minHeight="64dp"
+    android:paddingStart="12dp"
+    android:paddingEnd="12dp">
+
+    <ImageView
+        android:id="@+id/screenBack"
+        style="@style/Widget.Revon.IconButton"
+        android:contentDescription="Back"
+        android:src="@drawable/ic_back" />
+
+    <TextView
+        android:id="@+id/screenTitle"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="14dp"
+        android:layout_marginEnd="8dp"
+        android:layout_weight="1"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:textAppearance="@style/Text.Revon.Heading" />
+
+    <ImageView
+        android:id="@+id/screenAction"
+        style="@style/Widget.Revon.IconButton"
+        android:visibility="gone" />
+</LinearLayout>

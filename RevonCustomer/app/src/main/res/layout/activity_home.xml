@@ -1,273 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:id="@+id/homeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF">
+    android:background="@color/revon_white"
+    android:orientation="vertical">
 
-    <LinearLayout
-        android:id="@+id/homeHeader"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="20dp"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="REVON"
-            android:textSize="34sp"
-            android:textStyle="bold"
-            android:textColor="#111111"/>
-
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Food • People • Happiness"
-            android:textSize="12sp"
-            android:textColor="#666666"/>
-
-        <TextView
-            android:id="@+id/locationText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:padding="14dp"
-            android:background="#F7F7F7"
-            android:text="📍 Select delivery location"
-            android:textColor="#222222"
-            android:textSize="15sp"/>
-
-        <EditText
-            android:id="@+id/searchEditText"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="14dp"
-            android:background="#F5F5F5"
-            android:hint="Search restaurants or dishes"
-            android:inputType="text"
-            android:padding="14dp"
-            android:singleLine="true"
-            android:textSize="14sp"/>
-
-    </LinearLayout>
-
-    <ScrollView
-        android:layout_width="0dp"
+    <FrameLayout
+        android:id="@+id/mainContent"
+        android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:fillViewport="true"
-        app:layout_constraintTop_toBottomOf="@id/homeHeader"
-        app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
+        android:layout_weight="1" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
+    <include layout="@layout/view_cart_bar" />
 
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="#FFD21A"
-                android:orientation="vertical"
-                android:padding="24dp">
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/revon_border" />
 
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:text="Delicious Food Delivered to Your Doorstep"
-                    android:textColor="#111111"
-                    android:textSize="25sp"
-                    android:textStyle="bold"/>
-
-                <TextView
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="10dp"
-                    android:text="Explore great food near you"
-                    android:textColor="#333333"
-                    android:textSize="14sp"/>
-
-                <Button
-                    android:id="@+id/orderNowButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
-                    android:text="Explore Food"
-                    android:textAllCaps="false"
-                    android:backgroundTint="#111111"
-                    android:textColor="#FFFFFF"/>
-
-            </LinearLayout>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="What are you craving?"
-                android:textColor="#111111"
-                android:textSize="21sp"
-                android:textStyle="bold"/>
-
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="110dp"
-                        android:layout_height="100dp"
-                        android:gravity="center"
-                        android:text="🍕\nPizza"
-                        android:textSize="19sp"
-                        android:textColor="#222222"
-                        android:background="#FFF8D6"/>
-
-                    <TextView
-                        android:layout_width="110dp"
-                        android:layout_height="100dp"
-                        android:layout_marginStart="10dp"
-                        android:gravity="center"
-                        android:text="🍔\nBurgers"
-                        android:textSize="19sp"
-                        android:textColor="#222222"
-                        android:background="#FFF8D6"/>
-
-                    <TextView
-                        android:layout_width="110dp"
-                        android:layout_height="100dp"
-                        android:layout_marginStart="10dp"
-                        android:gravity="center"
-                        android:text="🍗\nChicken"
-                        android:textSize="19sp"
-                        android:textColor="#222222"
-                        android:background="#FFF8D6"/>
-
-                    <TextView
-                        android:layout_width="110dp"
-                        android:layout_height="100dp"
-                        android:layout_marginStart="10dp"
-                        android:gravity="center"
-                        android:text="🍛\nBiryani"
-                        android:textSize="19sp"
-                        android:textColor="#222222"
-                        android:background="#FFF8D6"/>
-
-                    <TextView
-                        android:layout_width="110dp"
-                        android:layout_height="100dp"
-                        android:layout_marginStart="10dp"
-                        android:gravity="center"
-                        android:text="🥗\nHealthy"
-                        android:textSize="19sp"
-                        android:textColor="#222222"
-                        android:background="#FFF8D6"/>
-
-                </LinearLayout>
-
-            </HorizontalScrollView>
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:text="Top restaurants near you"
-                android:textColor="#111111"
-                android:textSize="21sp"
-                android:textStyle="bold"/>
-
-
-            <LinearLayout
-                android:id="@+id/restaurantContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="14dp"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/restaurantStatus"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:padding="20dp"
-                    android:gravity="center"
-                    android:background="#F7F7F7"
-                    android:text="Loading restaurants..."
-                    android:textColor="#777777"
-                    android:textSize="15sp"/>
-
-            </LinearLayout>
-
-
-        </LinearLayout>
-
-    </ScrollView>
-
-    <LinearLayout
-        android:id="@+id/bottomNavigation"
-        android:layout_width="0dp"
-        android:layout_height="64dp"
-        android:gravity="center"
-        android:orientation="horizontal"
-        android:background="#FAFAFA"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="⌂\nHome"
-            android:textColor="#E5B800"
-            android:textSize="15sp"/>
-
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="⌕\nExplore"
-            android:textColor="#777777"
-            android:textSize="15sp"/>
-
-
-        <TextView
-            android:id="@+id/ordersNavButton"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="☷\nOrders"
-            android:textColor="#777777"
-            android:textSize="15sp"
-            android:clickable="true"
-            android:focusable="true"/>
-
-
-        <TextView
-            android:id="@+id/profileNavButton"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:text="♙\nProfile"
-            android:textColor="#777777"
-            android:textSize="15sp"/>
-
-    </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/mainNav"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/revon_white"
+        app:elevation="0dp"
+        app:itemActiveIndicatorStyle="@style/Widget.Revon.NavIndicator"
+        app:itemIconTint="@color/revon_nav_item"
+        app:itemTextAppearanceActive="@style/Text.Revon.Nav"
+        app:itemTextAppearanceInactive="@style/Text.Revon.Nav"
+        app:itemTextColor="@color/revon_nav_item"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/main_nav" />
+</LinearLayout>

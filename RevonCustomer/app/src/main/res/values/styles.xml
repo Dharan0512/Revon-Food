@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Type scale -->
+    <style name="Text.Revon.Display" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">30sp</item>
+        <item name="fontFamily">@font/jakarta_bold</item>
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+    <style name="Text.Revon.Title" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">22sp</item>
+        <item name="fontFamily">@font/jakarta_bold</item>
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+    <style name="Text.Revon.Heading" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">18sp</item>
+        <item name="fontFamily">@font/jakarta_bold</item>
+        <item name="android:fontFamily">@font/jakarta_bold</item>
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+    <style name="Text.Revon.Subtitle" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">16sp</item>
+        <item name="fontFamily">@font/jakarta_semibold</item>
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="Text.Revon.Body" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">15sp</item>
+        <item name="fontFamily">@font/jakarta_regular</item>
+        <item name="android:fontFamily">@font/jakarta_regular</item>
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="Text.Revon.Label" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">15sp</item>
+        <item name="fontFamily">@font/jakarta_semibold</item>
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="Text.Revon.Caption" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">13sp</item>
+        <item name="fontFamily">@font/jakarta_medium</item>
+        <item name="android:fontFamily">@font/jakarta_medium</item>
+        <item name="android:textColor">@color/revon_muted_strong</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+    <style name="Text.Revon.Micro" parent="TextAppearance.MaterialComponents.Body1">
+        <item name="android:textSize">11sp</item>
+        <item name="fontFamily">@font/jakarta_semibold</item>
+        <item name="android:fontFamily">@font/jakarta_semibold</item>
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <style name="Widget.Revon.TextView" parent="Widget.MaterialComponents.TextView">
+        <item name="android:textAppearance">@style/Text.Revon.Body</item>
+    </style>
+
+    <!-- Buttons: primary, dark, outline, text -->
+    <style name="Widget.Revon.Button" parent="Widget.Material3.Button">
+        <item name="android:textAppearance">@style/Text.Revon.Label</item>
+        <item name="android:textColor">@color/revon_button_text</item>
+        <item name="backgroundTint">@color/revon_button_background</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_m</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="elevation">0dp</item>
+        <item name="android:stateListAnimator">@animator/press</item>
+    </style>
+    <style name="Widget.Revon.Button.Dark">
+        <item name="android:textColor">@color/revon_white</item>
+        <item name="backgroundTint">@color/revon_ink</item>
+        <item name="rippleColor">#33FFFFFF</item>
+    </style>
+    <style name="Widget.Revon.Button.Outline" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:textAppearance">@style/Text.Revon.Label</item>
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="android:minHeight">@dimen/button_height</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">@dimen/radius_m</item>
+        <item name="strokeColor">#DDDDDD</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="android:stateListAnimator">@animator/press</item>
+    </style>
+    <style name="Widget.Revon.Button.Text" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textAppearance">@style/Text.Revon.Label</item>
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="android:minHeight">@dimen/touch</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+    <style name="Widget.Revon.Button.Danger" parent="Widget.Revon.Button.Outline">
+        <item name="android:textColor">@color/revon_error</item>
+    </style>
+
+    <style name="Widget.Revon.IconButton" parent="">
+        <item name="android:layout_width">@dimen/touch</item>
+        <item name="android:layout_height">@dimen/touch</item>
+        <item name="android:padding">12dp</item>
+        <item name="android:background">@drawable/bg_icon_button</item>
+        <item name="android:scaleType">centerInside</item>
+        <item name="tint">@color/revon_ink</item>
+    </style>
+
+    <style name="Widget.Revon.Field" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxStrokeColor">@color/revon_field_stroke</item>
+        <item name="boxBackgroundColor">@color/revon_white</item>
+        <item name="boxCornerRadiusTopStart">@dimen/radius_s</item>
+        <item name="boxCornerRadiusTopEnd">@dimen/radius_s</item>
+        <item name="boxCornerRadiusBottomStart">@dimen/radius_s</item>
+        <item name="boxCornerRadiusBottomEnd">@dimen/radius_s</item>
+        <item name="hintTextColor">@color/revon_ink</item>
+        <item name="errorTextColor">@color/revon_error</item>
+    </style>
+
+    <style name="Widget.Revon.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/Text.Revon.Caption</item>
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="chipBackgroundColor">@color/revon_chip_background</item>
+        <item name="chipStrokeColor">@color/revon_chip_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipMinHeight">38dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="ensureMinTouchTargetSize">true</item>
+        <item name="shapeAppearanceOverlay">@style/Shape.Revon.Round</item>
+        <item name="chipStartPadding">8dp</item>
+        <item name="chipEndPadding">8dp</item>
+    </style>
+
+    <style name="Text.Revon.Nav" parent="Text.Revon.Micro">
+        <item name="android:textSize">11sp</item>
+    </style>
+    <style name="Widget.Revon.NavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/revon_yellow</item>
+    </style>
+</resources>

@@ -46,14 +46,15 @@
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
         <activity
-            android:name=".OrderHistoryActivity"
+            android:name=".NotificationsActivity"
             android:exported="false" />
         <activity
             android:name=".OrderDetailsActivity"
             android:exported="false" />
         <activity
             android:name=".MobileNumberActivity"
-            android:exported="false" />
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
         <activity
             android:name=".ProfileActivity"
             android:exported="false" />

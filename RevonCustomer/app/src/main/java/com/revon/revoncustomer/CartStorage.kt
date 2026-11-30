@@ -17,11 +17,13 @@ object CartStorage {
     private const val PREFS_NAME = "revon_cart"
     private const val KEY_ITEMS = "cart_items"
     private const val KEY_RESTAURANT_ID = "restaurant_id"
+    private const val KEY_RESTAURANT_NAME = "restaurant_name"
 
     fun save(
         context: Context,
         restaurantId: String,
-        items: List<Item>
+        items: List<Item>,
+        restaurantName: String? = null
     ) {
         val prefs = context.getSharedPreferences(
             PREFS_NAME,
@@ -44,6 +46,10 @@ object CartStorage {
             .putString(KEY_RESTAURANT_ID, restaurantId)
             .putString(KEY_ITEMS, jsonArray.toString())
             .apply()
+
+        if (!restaurantName.isNullOrBlank()) {
+            prefs.edit().putString(KEY_RESTAURANT_NAME, restaurantName).apply()
+        }
     }
 
     fun load(context: Context): List<Item> {
@@ -90,6 +96,14 @@ object CartStorage {
             PREFS_NAME,
             Context.MODE_PRIVATE
         ).getString(KEY_RESTAURANT_ID, null)
+    }
+
+    /** Null for carts saved before this key existed. */
+    fun getRestaurantName(context: Context): String? {
+        return context.getSharedPreferences(
+            PREFS_NAME,
+            Context.MODE_PRIVATE
+        ).getString(KEY_RESTAURANT_NAME, null)
     }
 
     fun clear(context: Context) {

@@ -1,9 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
-    <!-- Base application theme. -->
-    <style name="Base.Theme.RevonCustomer" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+
+    <style name="Base.Theme.RevonCustomer" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/revon_yellow</item>
+        <item name="colorOnPrimary">@color/revon_ink</item>
+        <item name="colorPrimaryContainer">@color/revon_yellow_soft</item>
+        <item name="colorOnPrimaryContainer">@color/revon_ink</item>
+        <item name="colorSecondary">@color/revon_ink</item>
+        <item name="colorOnSecondary">@color/revon_white</item>
+        <item name="colorSecondaryContainer">@color/revon_yellow</item>
+        <item name="colorOnSecondaryContainer">@color/revon_ink</item>
+        <item name="colorTertiary">@color/revon_success</item>
+        <item name="colorError">@color/revon_error</item>
+        <item name="android:colorBackground">@color/revon_white</item>
+        <item name="colorOnBackground">@color/revon_ink</item>
+        <item name="colorSurface">@color/revon_white</item>
+        <item name="colorOnSurface">@color/revon_ink</item>
+        <item name="colorOnSurfaceVariant">@color/revon_muted_strong</item>
+        <item name="colorSurfaceContainerLowest">@color/revon_white</item>
+        <item name="colorSurfaceContainerLow">@color/revon_white</item>
+        <item name="colorSurfaceContainer">@color/revon_white</item>
+        <item name="colorSurfaceContainerHigh">@color/revon_white</item>
+        <item name="colorSurfaceContainerHighest">@color/revon_soft</item>
+        <item name="colorSurfaceInverse">@color/revon_ink</item>
+        <item name="colorOnSurfaceInverse">@color/revon_white</item>
+        <item name="colorPrimaryInverse">@color/revon_yellow</item>
+        <item name="colorOutline">@color/revon_border</item>
+        <item name="colorOutlineVariant">@color/revon_border</item>
+        <item name="colorControlHighlight">@color/revon_ripple</item>
+        <!-- Sheets and dialogs stay pure white instead of picking up a yellow tint. -->
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:windowBackground">@color/revon_white</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <!-- No theme-wide fontFamily: it would override the weight of every text appearance. -->
+        <item name="android:textViewStyle">@style/Widget.Revon.TextView</item>
+        <item name="textAppearanceBodySmall">@style/Text.Revon.Caption</item>
+        <item name="textAppearanceBodyLarge">@style/Text.Revon.Body</item>
+        <item name="textAppearanceTitleMedium">@style/Text.Revon.Subtitle</item>
+        <item name="textAppearanceLabelMedium">@style/Text.Revon.Micro</item>
+        <item name="textAppearanceTitleLarge">@style/Text.Revon.Title</item>
+        <item name="textAppearanceHeadlineSmall">@style/Text.Revon.Title</item>
+        <item name="textAppearanceLabelLarge">@style/Text.Revon.Label</item>
+        <item name="textAppearanceBodyMedium">@style/Text.Revon.Body</item>
+        <item name="bottomSheetDialogTheme">@style/ThemeOverlay.Revon.BottomSheet</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Revon.Dialog</item>
+        <item name="android:windowAnimationStyle">@style/Animation.Revon.Window</item>
     </style>
 
     <style name="Theme.RevonCustomer" parent="Base.Theme.RevonCustomer" />
+
+    <style name="Animation.Revon.Window" parent="@android:style/Animation.Activity">
+        <item name="android:activityOpenEnterAnimation">@anim/screen_enter</item>
+        <item name="android:activityOpenExitAnimation">@anim/screen_hold</item>
+        <item name="android:activityCloseEnterAnimation">@anim/screen_hold</item>
+        <item name="android:activityCloseExitAnimation">@anim/screen_exit</item>
+    </style>
+
+    <style name="ThemeOverlay.Revon.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Revon.BottomSheet</item>
+    </style>
+    <style name="Widget.Revon.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="shapeAppearanceOverlay">@style/Shape.Revon.Sheet</item>
+        <item name="backgroundTint">@color/revon_white</item>
+    </style>
+    <style name="Shape.Revon.Sheet" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSizeTopLeft">@dimen/radius_l</item>
+        <item name="cornerSizeTopRight">@dimen/radius_l</item>
+        <item name="cornerSizeBottomLeft">0dp</item>
+        <item name="cornerSizeBottomRight">0dp</item>
+    </style>
+    <style name="ThemeOverlay.Revon.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="materialAlertDialogTitleTextStyle">@style/Widget.Revon.DialogTitle</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Revon.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Revon.DialogButton.Muted</item>
+        <item name="shapeAppearanceCornerExtraLarge">@style/Shape.Revon.Large</item>
+    </style>
+    <style name="Widget.Revon.DialogTitle" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textAppearance">@style/Text.Revon.Heading</item>
+    </style>
+    <style name="Widget.Revon.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/revon_ink</item>
+        <item name="android:textAppearance">@style/Text.Revon.Label</item>
+        <item name="android:minHeight">@dimen/touch</item>
+    </style>
+    <style name="Widget.Revon.DialogButton.Muted">
+        <item name="android:textColor">@color/revon_muted_strong</item>
+    </style>
+
+    <style name="Shape.Revon.Medium" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">@dimen/radius_m</item></style>
+    <style name="Shape.Revon.Large" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">@dimen/radius_l</item></style>
+    <style name="Shape.Revon.Round" parent=""><item name="cornerFamily">rounded</item><item name="cornerSize">50%</item></style>
 </resources>

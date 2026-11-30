@@ -1,739 +1,424 @@
 package com.revon.revoncustomer
 
-import android.app.AlertDialog
 import android.content.Intent
-import android.Manifest
-import android.content.pm.PackageManager
-import android.graphics.Color
-import android.location.Location
-import android.location.Geocoder
-import android.location.Address
-import android.os.SystemClock
-import android.os.Build
-import java.io.IOException
-import kotlin.concurrent.thread
-import android.location.LocationListener
-import android.location.LocationManager
-import android.os.Handler
-import android.os.Looper
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import android.os.Bundle
-import android.widget.Button
-import android.widget.EditText
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
-import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowInsetsCompat
+import androidx.activity.OnBackPressedCallback
+import androidx.core.widget.doAfterTextChanged
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
-import java.util.Locale
+import com.google.firebase.firestore.Source
 import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.functions.FirebaseFunctionsException
+import com.revon.revoncustomer.data.AddressText
+import com.revon.revoncustomer.data.Cart
+import com.revon.revoncustomer.data.CartCheck
+import com.revon.revoncustomer.data.CartRules
+import com.revon.revoncustomer.data.Dish
+import com.revon.revoncustomer.data.Money
+import com.revon.revoncustomer.data.SavedAddresses
+import com.revon.revoncustomer.ui.DeliveryLocation
+import com.revon.revoncustomer.ui.DeliveryPlace
+import com.revon.revoncustomer.ui.LocationController
+import com.revon.revoncustomer.ui.RevonActivity
+import com.revon.revoncustomer.ui.RevonSheet
+import com.revon.revoncustomer.ui.applyInsets
+import com.revon.revoncustomer.ui.comfortableWidth
+import com.revon.revoncustomer.ui.billDivider
+import com.revon.revoncustomer.ui.billLine
+import com.revon.revoncustomer.ui.friendly
+import com.revon.revoncustomer.ui.heading
+import com.revon.revoncustomer.ui.openOrder
+import com.revon.revoncustomer.ui.pulse
+import com.revon.revoncustomer.ui.sheetRow
+import com.revon.revoncustomer.ui.show
+import com.revon.revoncustomer.ui.snack
+import java.util.Locale
 import java.util.UUID
 
-class CheckoutActivity : AppCompatActivity() {
+/**
+ * Checkout. Prices, availability and the delivery fee are verified with the server before
+ * the order can be placed, and placeOrder verifies everything again.
+ */
+class CheckoutActivity : RevonActivity() {
 
     private val db = FirebaseFirestore.getInstance()
-    private lateinit var selectedLocationText: TextView
-    private var selectedNickname = ""
-    private var selectedArea = ""
-    private var selectedLatitude: Double? = null
-    private var selectedLongitude: Double? = null
+    private val functions = FirebaseFunctions.getInstance("asia-south1")
 
-
+    private lateinit var location: LocationController
     private lateinit var statusText: TextView
-    private lateinit var totalText: TextView
-    private lateinit var itemsContainer: LinearLayout
-    private lateinit var addressInput: EditText
-    private lateinit var placeOrderButton: Button
-    private lateinit var currentLocationButton: Button
-    private lateinit var locationMessage: TextView
-    private lateinit var locationManager: LocationManager
-    private val locationHandler = Handler(Looper.getMainLooper())
-    private val locationListeners = mutableListOf<LocationListener>()
-    private var locationTimeout: Runnable? = null
-    private var detectingLocation = false
-    private var detectedLocation: Location? = null
-    private var locationLookupVersion = 0
+    private lateinit var addressInput: TextInputEditText
+    private lateinit var noteInput: TextInputEditText
+    private lateinit var placeOrderButton: MaterialButton
 
-    private val locationPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestMultiplePermissions()
-    ) { permissions ->
-        if (permissions.values.any { it }) {
-            detectCurrentLocation()
-        } else {
-            locationMessage.text = "Location permission denied. You can still enter your address manually."
-        }
-    }
-
-    private var verifiedSubtotal = 0.0
+    private var place: DeliveryPlace? = null
+    private var check: CartCheck? = null
     private var checkoutValid = false
     private var deliveryQuoteReady = false
     private var quotedFee = 0.0
     private var quotedMeters = 0
     private var quoteVersion = 0
 
-    private val functions = FirebaseFunctions.getInstance("asia-south1")
-
+    // One ID per checkout makes a retried order safe: the server returns the first one.
     private var submissionId: String = UUID.randomUUID().toString()
     private var submittingOrder = false
     private var orderCompleted = false
+    private var completedOrderId = ""
+    private var completedTotal = 0.0
+    private var retry: (() -> Unit)? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        submissionId = savedInstanceState
-            ?.getString("submissionId")
-            ?: UUID.randomUUID().toString()
-
-        orderCompleted = savedInstanceState
-            ?.getBoolean("orderCompleted")
-            ?: false
-
-        enableEdgeToEdge()
-        setContentView(R.layout.activity_checkout)
-
-        ViewCompat.setOnApplyWindowInsetsListener(
-            findViewById(R.id.checkoutRoot)
-        ) { view, insets ->
-            val bars = insets.getInsets(
-                WindowInsetsCompat.Type.systemBars()
-            )
-            view.setPadding(
-                bars.left, bars.top, bars.right, bars.bottom
-            )
-            insets
+        submissionId = savedInstanceState?.getString("submissionId") ?: submissionId
+        orderCompleted = savedInstanceState?.getBoolean("orderCompleted") ?: false
+        completedOrderId = savedInstanceState?.getString("completedOrderId").orEmpty()
+        completedTotal = savedInstanceState?.getDouble("completedTotal") ?: 0.0
+        location = LocationController(this) {
+            refreshSelectedLocation()
+            loadDeliveryQuote()
         }
+        setContentView(R.layout.activity_checkout)
+        findViewById<View>(R.id.checkoutScroll).comfortableWidth()
+        findViewById<View>(R.id.checkoutBottom).comfortableWidth()
+        findViewById<View>(R.id.checkoutDone).comfortableWidth()
+        applyInsets(findViewById(R.id.screenHeader), findViewById(R.id.checkoutBottom))
 
         statusText = findViewById(R.id.checkoutStatus)
-        totalText = findViewById(R.id.checkoutTotalText)
-        itemsContainer = findViewById(R.id.checkoutItemsContainer)
         addressInput = findViewById(R.id.deliveryAddressInput)
+        noteInput = findViewById(R.id.checkoutNote)
         placeOrderButton = findViewById(R.id.placeOrderButton)
-        locationManager = getSystemService(LOCATION_SERVICE) as LocationManager
-        currentLocationButton = findViewById(R.id.useCurrentLocationButton)
-        currentLocationButton.isEnabled = true
-        currentLocationButton.text = "Use My Current Location"
-        currentLocationButton.text = "Change Delivery Location on Home"
-        currentLocationButton.setOnClickListener { goToHomeForLocation() }
-        findViewById<Button>(R.id.selectLocationOnMapButton).apply {
-            isEnabled = true
-            text = "Choose Saved Place / Map on Home"
-            setOnClickListener { goToHomeForLocation() }
+        findViewById<TextView>(R.id.screenTitle).apply { text = "Checkout"; heading(this) }
+        listOf(R.id.checkoutDeliverTitle, R.id.checkoutContactTitle, R.id.checkoutPaymentTitle, R.id.checkoutSummaryTitle, R.id.checkoutDoneTitle)
+            .forEach { heading(findViewById(it)) }
+        findViewById<View>(R.id.screenBack).setOnClickListener { onBackPressedDispatcher.onBackPressed() }
+        findViewById<View>(R.id.checkoutPlace).setOnClickListener { if (!submittingOrder) location.showOptions() }
+        addressInput.doAfterTextChanged { findViewById<TextInputLayout>(R.id.checkoutAddressLayout).error = null }
+        placeOrderButton.setOnClickListener { retry?.invoke() ?: confirmAndSubmitOrder() }
+        findViewById<View>(R.id.checkoutTrack).setOnClickListener {
+            openOrder(this, completedOrderId)
+            finish()
         }
-        selectedLocationText = findViewById(R.id.checkoutSelectedLocationText)
+        findViewById<View>(R.id.checkoutClose).setOnClickListener { goHome() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                // Leaving mid-submission would hide whether the order went through.
+                if (submittingOrder) statusText.snack("Please wait while we place your order.")
+                else if (orderCompleted) goHome()
+                else finish()
+            }
+        })
         refreshSelectedLocation()
-
-        // Show GPS feedback separately, without overwriting checkout verification status.
-        val addressParent = addressInput.parent as LinearLayout
-        locationMessage = TextView(this).apply {
-            text = "The selected Home location is used for delivery. Enter the exact house address below."
-            textSize = 14f
-            setTextColor(Color.DKGRAY)
-            setPadding(0, 12, 0, 12)
-        }
-        addressParent.addView(locationMessage, addressParent.indexOfChild(addressInput))
-
-        findViewById<TextView>(R.id.checkoutBackButton)
-            .setOnClickListener { finish() }
-
-        placeOrderButton.setOnClickListener {
-            confirmAndSubmitOrder()
-        }
-
-        validateCheckout()
-    }
-
-    override fun onResume() {
-        super.onResume()
-        if (::selectedLocationText.isInitialized) {
-            val oldLat = selectedLatitude
-            val oldLng = selectedLongitude
-            refreshSelectedLocation()
-            if (oldLat != selectedLatitude || oldLng != selectedLongitude) {
-                deliveryQuoteReady = false
-                if (checkoutValid) loadDeliveryQuote()
-            }
-        }
-    }
-
-    private fun goToHomeForLocation() {
-        Toast.makeText(this, "Choose a place on Home, then return to Checkout", Toast.LENGTH_LONG).show()
-        val intent = Intent(this, HomeActivity::class.java)
-        startActivity(intent)
-    }
-
-    private fun refreshSelectedLocation() {
-        val prefs = getSharedPreferences("revon_delivery_location", MODE_PRIVATE)
-        selectedNickname = prefs.getString("nickname", "").orEmpty()
-        selectedArea = prefs.getString("area", "").orEmpty()
-        selectedLatitude = prefs.getString("latitude", null)?.toDoubleOrNull()
-        selectedLongitude = prefs.getString("longitude", null)?.toDoubleOrNull()
-        val valid = !selectedNickname.isBlank() && !selectedArea.isBlank() &&
-                selectedLatitude?.let { it in -90.0..90.0 } == true &&
-                selectedLongitude?.let { it in -180.0..180.0 } == true
-        selectedLocationText.text = if (valid) {
-            "📍 Selected: $selectedNickname\n$selectedArea\nVerify this is the correct house/location."
+        if (orderCompleted) {
+            setResult(RESULT_OK)
+            showCompleted()
         } else {
-            "⚠ No saved delivery location selected. Return to Home and select a location first."
+            loadContact()
+            validateCheckout()
         }
-    }
-
-    private fun confirmAndSubmitOrder() {
-        if (!checkoutValid || !deliveryQuoteReady || submittingOrder || orderCompleted) {
-            Toast.makeText(this, "Wait for the delivery quote before ordering", Toast.LENGTH_LONG).show()
-            return
-        }
-        refreshSelectedLocation()
-        if (selectedNickname.isBlank() || selectedArea.isBlank() ||
-            selectedLatitude == null || selectedLongitude == null) {
-            Toast.makeText(this, "Select your delivery location on Home first", Toast.LENGTH_LONG).show()
-            return
-        }
-        val address = addressInput.text.toString().trim()
-        if (address.length !in 20..500) {
-            addressInput.error = "Enter full house/flat number, building, street, area, city and PIN (20–500 characters)"
-            addressInput.requestFocus()
-            return
-        }
-        if (!Regex("\\b[1-9][0-9]{5}\\b").containsMatchIn(address)) {
-            addressInput.error = "Include your 6-digit PIN code in the full address"
-            addressInput.requestFocus()
-            return
-        }
-        AlertDialog.Builder(this)
-            .setTitle("Confirm delivery destination and payment")
-            .setMessage("Saved place: $selectedNickname\nArea: $selectedArea\n\nFull address:\n$address\n\nRoad distance: ${"%.2f".format(Locale.US, quotedMeters / 1000.0)} km\nFood: ₹${money(verifiedSubtotal)}\nDelivery: ₹${money(quotedFee)}\nCOD total: ₹${money(verifiedSubtotal + quotedFee)}\n\nConfirm the correct house and amount.")
-            .setNegativeButton("Edit address", null)
-            .setPositiveButton("Yes, place order") { _, _ ->
-                val prefs = getSharedPreferences("revon_delivery_location", MODE_PRIVATE)
-                if (prefs.getString("latitude", null)?.toDoubleOrNull() != selectedLatitude ||
-                    prefs.getString("longitude", null)?.toDoubleOrNull() != selectedLongitude ||
-                    prefs.getString("nickname", null) != selectedNickname) {
-                    Toast.makeText(this, "Location changed. Review and confirm again.", Toast.LENGTH_LONG).show()
-                } else if (deliveryQuoteReady) submitOrder()
-            }
-            .show()
-    }
-
-    private fun requestCurrentLocation() {
-        val fineGranted = ContextCompat.checkSelfPermission(
-            this, Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        val coarseGranted = ContextCompat.checkSelfPermission(
-            this, Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        if (fineGranted || coarseGranted) {
-            detectCurrentLocation()
-        } else {
-            locationPermissionLauncher.launch(
-                arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
-            )
-        }
-    }
-
-    private fun detectCurrentLocation() {
-        if (detectingLocation) return
-        val fineGranted = ContextCompat.checkSelfPermission(
-            this, Manifest.permission.ACCESS_FINE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        val coarseGranted = ContextCompat.checkSelfPermission(
-            this, Manifest.permission.ACCESS_COARSE_LOCATION
-        ) == PackageManager.PERMISSION_GRANTED
-        if (!fineGranted && !coarseGranted) {
-            locationMessage.text = "Location permission is required. You can enter your address manually."
-            return
-        }
-
-        val providers = mutableListOf<String>()
-        if (locationManager.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-            providers.add(LocationManager.NETWORK_PROVIDER)
-        }
-        if (fineGranted && locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-            providers.add(LocationManager.GPS_PROVIDER)
-        }
-        if (providers.isEmpty()) {
-            locationMessage.text = "Location services are unavailable. Enable Location or enter your address manually."
-            return
-        }
-
-        locationLookupVersion++
-        // Use a recent cached fix only; older positions could be the wrong delivery area.
-        val recent = providers.mapNotNull { provider ->
-            try { locationManager.getLastKnownLocation(provider) }
-            catch (_: SecurityException) { null }
-            catch (_: IllegalArgumentException) { null }
-        }.filter { location ->
-            val ageMs = SystemClock.elapsedRealtimeNanos() / 1_000_000L -
-                    location.elapsedRealtimeNanos / 1_000_000L
-            ageMs in 0..120_000L && location.accuracy > 0f && location.accuracy <= 500f
-        }.minByOrNull { it.accuracy }
-        if (recent != null) {
-            detectedLocation = recent
-            locationMessage.text = "Location found. Identifying your area..."
-            showReadableLocation(recent)
-            return
-        }
-
-        detectingLocation = true
-        currentLocationButton.isEnabled = false
-        locationMessage.text = "Finding your location using GPS and network..."
-        val listener = object : LocationListener {
-            override fun onLocationChanged(location: Location) {
-                if (!detectingLocation) return
-                stopLocationDetection()
-                detectedLocation = location
-                locationMessage.text = "Location found. Identifying your area..."
-                showReadableLocation(location)
-            }
-            override fun onProviderDisabled(provider: String) {
-                // Other providers may still return a fix; wait for timeout.
-            }
-        }
-        var registered = false
-        for (provider in providers) {
-            try {
-                locationManager.requestLocationUpdates(
-                    provider, 0L, 0f, listener, Looper.getMainLooper()
-                )
-                registered = true
-            } catch (_: SecurityException) {
-                // Continue with another permitted provider.
-            } catch (_: IllegalArgumentException) {
-                // Continue with another available provider.
-            }
-        }
-        if (registered) locationListeners.add(listener)
-        if (!registered) {
-            stopLocationDetection()
-            locationMessage.text = "Unable to access location services. Enter your address manually."
-            return
-        }
-        val timeout = Runnable {
-            stopLocationDetection()
-            locationMessage.text = "Could not detect your location. Try again near a window or enter your address manually."
-        }
-        locationTimeout = timeout
-        locationHandler.postDelayed(timeout, 30000L)
-    }
-
-    // Convert GPS coordinates to a readable address without showing raw coordinates.
-    // This is display-only; the customer still enters the complete delivery address.
-    private fun showReadableLocation(location: Location) {
-        val version = ++locationLookupVersion
-        if (!Geocoder.isPresent()) {
-            locationMessage.text = "Location detected, but address lookup is unavailable. Enter your complete delivery address below."
-            return
-        }
-        val geocoder = Geocoder(this, Locale.getDefault())
-
-        fun display(addresses: List<Address>?) {
-            if (version != locationLookupVersion || isFinishing || isDestroyed) return
-            val address = addresses?.firstOrNull()
-            if (address == null) {
-                locationMessage.text = "Location detected, but the address could not be identified. Enter your complete delivery address below."
-                return
-            }
-            val parts = listOfNotNull(
-                address.thoroughfare?.takeIf { it.isNotBlank() },
-                address.subLocality?.takeIf { it.isNotBlank() },
-                address.locality?.takeIf { it.isNotBlank() },
-                address.adminArea?.takeIf { it.isNotBlank() },
-                address.postalCode?.takeIf { it.isNotBlank() }
-            ).distinct()
-            val readable = parts.joinToString(", ").ifBlank {
-                address.getAddressLine(0).orEmpty()
-            }
-            locationMessage.text = if (readable.isNotBlank()) {
-                "Detected area: $readable\nPlease verify this location and enter your flat, building, landmark and full delivery address below."
-            } else {
-                "Location detected, but street details are unavailable. Enter your complete delivery address below."
-            }
-        }
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            try {
-                geocoder.getFromLocation(location.latitude, location.longitude, 1,
-                    object : Geocoder.GeocodeListener {
-                        override fun onGeocode(addresses: MutableList<Address>) {
-                            runOnUiThread { display(addresses) }
-                        }
-                        override fun onError(errorMessage: String?) {
-                            runOnUiThread { display(null) }
-                        }
-                    }
-                )
-            } catch (error: Exception) {
-                display(null)
-            }
-        } else {
-            thread(name = "revon-address-lookup") {
-                @Suppress("DEPRECATION")
-                val addresses = try {
-                    geocoder.getFromLocation(location.latitude, location.longitude, 1)
-                } catch (error: IOException) {
-                    null
-                } catch (error: IllegalArgumentException) {
-                    null
-                }
-                runOnUiThread { display(addresses) }
-            }
-        }
-    }
-
-    private fun stopLocationDetection() {
-        locationListeners.distinct().forEach { locationManager.removeUpdates(it) }
-        locationListeners.clear()
-        locationTimeout?.let { locationHandler.removeCallbacks(it) }
-        locationTimeout = null
-        detectingLocation = false
-        currentLocationButton.isEnabled = true
-    }
-
-    override fun onStop() {
-        locationLookupVersion++
-        if (detectingLocation) {
-            stopLocationDetection()
-            locationMessage.text = "Location detection stopped. Tap again to retry."
-        }
-        super.onStop()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString("submissionId", submissionId)
         outState.putBoolean("orderCompleted", orderCompleted)
+        outState.putString("completedOrderId", completedOrderId)
+        outState.putDouble("completedTotal", completedTotal)
         super.onSaveInstanceState(outState)
     }
 
-    private fun validateCheckout() {
-
-        if (orderCompleted) {
-            checkoutValid = false
-            placeOrderButton.isEnabled = false
-            statusText.text = "Order already placed successfully"
-            return
+    override fun onResume() {
+        super.onResume()
+        val before = place
+        refreshSelectedLocation()
+        if (!orderCompleted && before != place) {
+            deliveryQuoteReady = false
+            if (checkoutValid) loadDeliveryQuote()
         }
+        if (!orderCompleted) loadContact()
+    }
 
+    override fun onDestroy() {
+        location.stopDetection()
+        super.onDestroy()
+    }
+
+    private fun goHome() {
+        startActivity(Intent(this, HomeActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+        finish()
+    }
+
+    private fun refreshSelectedLocation() {
+        val next = DeliveryLocation.selected(this)?.takeIf { it.nickname.isNotBlank() }
+        if (next != place || findViewById<TextView>(R.id.checkoutPlaceName).text.isEmpty()) {
+            place = next
+            findViewById<TextView>(R.id.checkoutPlaceName).text = next?.nickname ?: "Choose a delivery place"
+            findViewById<TextView>(R.id.checkoutPlaceArea).text = next?.area ?: "We need a saved place to calculate delivery"
+            findViewById<View>(R.id.checkoutPlace).contentDescription =
+                "Delivery place: ${next?.nickname ?: "none"}. ${next?.area.orEmpty()}. Change"
+            // The written address belongs to the place, so it changes with it.
+            addressInput.setText(next?.let { SavedAddresses.get(this, it.nickname) }.orEmpty())
+        }
+    }
+
+    private fun loadContact() {
+        val user = FirebaseAuth.getInstance().currentUser ?: return
+        db.collection("customers").document(user.uid).get().addOnSuccessListener { doc ->
+            if (isFinishing || isDestroyed) return@addOnSuccessListener
+            findViewById<LinearLayout>(R.id.checkoutContact).apply {
+                removeAllViews()
+                addView(sheetRow(context, R.drawable.ic_user, doc.getString("name").orEmpty().ifBlank { "Add your name" },
+                    doc.getString("phone").orEmpty().ifBlank { "Add your mobile number" }) {
+                    startActivity(Intent(this@CheckoutActivity, ProfileActivity::class.java))
+                })
+            }
+        }
+    }
+
+    // -------------------------------------------------------------- verification
+
+    private fun validateCheckout() {
         checkoutValid = false
         deliveryQuoteReady = false
+        retry = null
         ++quoteVersion
         placeOrderButton.isEnabled = false
-        verifiedSubtotal = 0.0
-        itemsContainer.removeAllViews()
-        totalText.text = "Verified subtotal: —"
-        statusText.text = "Checking restaurant and menu prices..."
+        placeOrderButton.text = "Place order"
+        statusText.text = "Checking restaurant and menu prices…"
 
         val restaurantId = CartStorage.getRestaurantId(this)
         val savedItems = CartStorage.load(this)
-
         if (restaurantId.isNullOrBlank() || savedItems.isEmpty()) {
-            showError("Your cart is empty")
+            showError("Your cart is empty", false)
             return
         }
-
-        if (savedItems.any {
-                it.id.isBlank() || it.quantity <= 0 || it.quantity > 50
-            } || savedItems.map { it.id }.distinct().size != savedItems.size
-        ) {
-            showError("Invalid cart. Please review your items.")
+        if (savedItems.any { it.id.isBlank() || it.quantity <= 0 || it.quantity > Dish.MAX_PER_DISH } ||
+            savedItems.map { it.id }.distinct().size != savedItems.size) {
+            showError("Please review the items in your cart.", false)
             return
         }
-
-        val restaurantRef = db.collection("restaurants")
-            .document(restaurantId)
-
-        restaurantRef.get(com.google.firebase.firestore.Source.SERVER)
-            .addOnSuccessListener { restaurant ->
-
-                if (!restaurant.exists() ||
-                    restaurant.getBoolean("isApproved") != true
-                ) {
-                    showError("Restaurant is not available")
+        val restaurantRef = db.collection("restaurants").document(restaurantId)
+        restaurantRef.get(Source.SERVER).addOnSuccessListener { restaurant ->
+            if (isFinishing || isDestroyed) return@addOnSuccessListener
+            if (!restaurant.exists() || restaurant.getBoolean("isApproved") != true) {
+                showError("This restaurant is not available.", false)
+                return@addOnSuccessListener
+            }
+            if (restaurant.getBoolean("isOpen") != true) {
+                showError("This restaurant is closed right now.", false)
+                return@addOnSuccessListener
+            }
+            restaurantRef.collection("menuItems").get(Source.SERVER).addOnSuccessListener { documents ->
+                if (isFinishing || isDestroyed) return@addOnSuccessListener
+                val name = restaurant.getString("name").orEmpty()
+                val menu = documents.documents.mapNotNull { Dish.from(it.id, restaurantId, name, it.data.orEmpty()) }.associateBy { it.id }
+                val result = CartRules.check(savedItems.map { Triple(it.id, it.quantity, it.name to it.price) }, menu, true)
+                val problem = result.lines.firstOrNull { it.problem != null }
+                if (!result.canCheckout) {
+                    showError(result.blocker ?: "${problem?.name}: ${problem?.problem?.lowercase()}. Please update your cart.", false)
                     return@addOnSuccessListener
                 }
-
-                if (restaurant.getBoolean("isOpen") != true) {
-                    showError("Restaurant is currently closed")
-                    return@addOnSuccessListener
-                }
-
-                restaurantRef.collection("menuItems")
-                    .get(com.google.firebase.firestore.Source.SERVER)
-                    .addOnSuccessListener { menuDocuments ->
-
-                        val menuById =
-                            menuDocuments.documents.associateBy { it.id }
-
-                        var subtotal = 0.0
-                        val displayLines = mutableListOf<String>()
-
-                        for (savedItem in savedItems) {
-
-                            val menuItem = menuById[savedItem.id]
-
-                            if (menuItem == null ||
-                                menuItem.getBoolean("isAvailable") != true
-                            ) {
-                                showError(
-                                    "An item is unavailable. Please review your cart."
-                                )
-                                return@addOnSuccessListener
-                            }
-
-                            val price = menuItem.getDouble("price")
-                            val name = menuItem.getString("name")
-
-                            if (price == null ||
-                                !price.isFinite() ||
-                                price < 0.0 ||
-                                name.isNullOrBlank()
-                            ) {
-                                showError("Invalid menu data")
-                                return@addOnSuccessListener
-                            }
-
-                            val lineTotal = price * savedItem.quantity
-                            subtotal += lineTotal
-
-                            displayLines.add(
-                                "$name × ${savedItem.quantity}  —  " +
-                                        "₹${money(lineTotal)}"
-                            )
-                        }
-
-                        if (!subtotal.isFinite()) {
-                            showError("Invalid order total")
-                            return@addOnSuccessListener
-                        }
-
-                        verifiedSubtotal = subtotal
-                        checkoutValid = true
-
-                        displayLines.forEach { line ->
-                            val itemText = TextView(this).apply {
-                                text = line
-                                textSize = 16f
-                                setTextColor(Color.BLACK)
-                                setPadding(0, 12, 0, 12)
-                            }
-                            itemsContainer.addView(itemText)
-                        }
-
-                        totalText.text =
-                            "Verified subtotal: ₹${money(verifiedSubtotal)}"
-
-                        statusText.text =
-                            "Restaurant and menu prices verified"
-
-                        loadDeliveryQuote()
-
-                    }
-                    .addOnFailureListener { error ->
-                        showError(
-                            "Menu verification failed: " +
-                                    (error.localizedMessage ?: "Unknown error")
-                        )
-                    }
-
-            }
-            .addOnFailureListener { error ->
-                showError(
-                    "Restaurant verification failed: " +
-                            (error.localizedMessage ?: "Unknown error")
-                )
-            }
+                check = result
+                checkoutValid = true
+                renderSummary()
+                loadDeliveryQuote()
+            }.addOnFailureListener { showError("Menu prices could not be checked. ${it.friendly()}", true) }
+        }.addOnFailureListener { showError("The restaurant could not be checked. ${it.friendly()}", true) }
     }
 
-    private fun showError(message: String) {
+    private fun showError(message: String, canRetry: Boolean) {
+        if (isFinishing || isDestroyed) return
         ++quoteVersion
         deliveryQuoteReady = false
         checkoutValid = false
-        placeOrderButton.isEnabled = false
         statusText.text = message
-        totalText.text = "Verified subtotal: —"
-        itemsContainer.removeAllViews()
+        offer(if (canRetry) "Try again" else "Back to cart") { if (canRetry) validateCheckout() else finish() }
     }
+
+    private fun offer(label: String, action: () -> Unit) {
+        retry = {
+            retry = null
+            action()
+        }
+        placeOrderButton.text = label
+        placeOrderButton.isEnabled = true
+    }
+
+    private fun renderSummary() {
+        val current = check ?: return
+        val items = findViewById<LinearLayout>(R.id.checkoutItemsContainer)
+        items.removeAllViews()
+        current.lines.forEach { items.billLine("${it.quantity} × ${it.name}", Money.rupees(it.total)) }
+        val bill = findViewById<LinearLayout>(R.id.checkoutBill)
+        bill.removeAllViews()
+        bill.billLine("Item total", Money.rupees(Money.sum(listOf(current.subtotal, current.savings))))
+        if (current.savings > 0) bill.billLine("Offer savings", "−" + Money.rupees(current.savings), colorId = R.color.revon_success)
+        bill.billLine("Delivery fee", if (deliveryQuoteReady) Money.rupees(quotedFee) else "—")
+        bill.billDivider()
+        bill.billLine("To pay in cash", if (deliveryQuoteReady) Money.rupees(total()) else "—", strong = true)
+    }
+
+    private fun total() = Money.sum(listOf(check?.subtotal ?: 0.0, quotedFee))
 
     private fun loadDeliveryQuote() {
         val restaurantId = CartStorage.getRestaurantId(this)
-        refreshSelectedLocation()
-        val lat = selectedLatitude
-        val lng = selectedLongitude
         val version = ++quoteVersion
         deliveryQuoteReady = false
+        retry = null
         placeOrderButton.isEnabled = false
-        if (!checkoutValid || restaurantId.isNullOrBlank() || lat == null || lng == null ||
-            selectedNickname.isBlank() || selectedArea.isBlank()) {
-            statusText.text = "Choose a saved delivery location on Home to calculate delivery."
+        placeOrderButton.text = "Place order"
+        if (!checkoutValid || restaurantId.isNullOrBlank()) return
+        renderSummary()
+        val target = place
+        if (target == null) {
+            statusText.text = "Choose a delivery place to calculate the delivery fee."
+            offer("Choose delivery place") { location.showOptions() }
             return
         }
-        statusText.text = "Calculating road distance and delivery fee..."
+        statusText.text = "Calculating road distance and delivery fee…"
         functions.getHttpsCallable("getDeliveryQuote")
             .call(mapOf("restaurantId" to restaurantId,
-                "deliveryLocation" to mapOf("latitude" to lat, "longitude" to lng)))
+                "deliveryLocation" to mapOf("latitude" to target.latitude, "longitude" to target.longitude)))
             .addOnSuccessListener { result ->
-                if (version != quoteVersion || orderCompleted || isFinishing) return@addOnSuccessListener
+                if (version != quoteVersion || orderCompleted || isFinishing || isDestroyed) return@addOnSuccessListener
                 val response = result.data as? Map<*, *>
                 val fee = (response?.get("deliveryFee") as? Number)?.toDouble()
                 val meters = (response?.get("roadDistanceMeters") as? Number)?.toInt()
-                if (fee == null || meters == null || fee < 0 || meters !in 0..5000 ||
-                    response["eligible"] != true) {
-                    statusText.text = "Delivery quote unavailable. Please retry checkout."
+                if (fee == null || meters == null || fee < 0 || meters !in 0..5000 || response["eligible"] != true) {
+                    statusText.text = "The delivery fee could not be calculated."
+                    offer("Try again") { loadDeliveryQuote() }
                     return@addOnSuccessListener
                 }
                 quotedFee = fee
                 quotedMeters = meters
                 deliveryQuoteReady = true
-                totalText.text = "Food: ₹${money(verifiedSubtotal)}  |  Delivery: ₹${money(fee)}\nCOD total: ₹${money(verifiedSubtotal + fee)}"
-                statusText.text = "Delivery available • ${"%.2f".format(Locale.US, meters / 1000.0)} km by road"
+                renderSummary()
+                statusText.text = String.format(Locale.US, "Delivers here  •  %.1f km by road", meters / 1000.0)
                 placeOrderButton.isEnabled = checkoutValid
+                placeOrderButton.text = "Place order  •  ${Money.rupees(total())}"
             }
             .addOnFailureListener { error ->
-                if (version != quoteVersion || isFinishing) return@addOnFailureListener
+                if (version != quoteVersion || isFinishing || isDestroyed) return@addOnFailureListener
                 deliveryQuoteReady = false
-                placeOrderButton.isEnabled = false
-                statusText.text = "Delivery unavailable: ${error.localizedMessage ?: "Road distance could not be calculated"}"
-                totalText.text = "Food subtotal: ₹${money(verifiedSubtotal)} | Delivery unavailable"
+                statusText.text = "Delivery unavailable: ${error.localizedMessage ?: "road distance could not be calculated"}"
+                offer("Try again") { loadDeliveryQuote() }
             }
     }
 
-    private fun money(value: Double): String {
-        return String.format(Locale.US, "%.2f", value)
+    // ---------------------------------------------------------------- submission
+
+    private fun fullAddress() = AddressText.combine(addressInput.text.toString(), noteInput.text.toString())
+
+    private fun addressProblem(): Boolean {
+        val problem = AddressText.problem(addressInput.text.toString(), noteInput.text.toString())
+        findViewById<TextInputLayout>(R.id.checkoutAddressLayout).error = problem
+        if (problem != null) {
+            addressInput.requestFocus()
+            findViewById<View>(R.id.checkoutScroll).scrollTo(0, 0)
+        }
+        return problem != null
     }
 
+    private fun confirmAndSubmitOrder() {
+        if (!checkoutValid || !deliveryQuoteReady || submittingOrder || orderCompleted) return
+        refreshSelectedLocation()
+        val target = place ?: return loadDeliveryQuote()
+        if (addressProblem()) return
+        val sheet = RevonSheet(this, "Confirm your order")
+        sheet.add(sheetRow(this, R.drawable.ic_pin, target.nickname, fullAddress(), android.widget.Space(this)) {}.apply {
+            isClickable = false
+            isFocusable = false
+        }, 8)
+        sheet.add(LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            billLine("Food", Money.rupees(check?.subtotal ?: 0.0))
+            billLine(String.format(Locale.US, "Delivery (%.1f km)", quotedMeters / 1000.0), Money.rupees(quotedFee))
+            billDivider()
+            billLine("Pay in cash", Money.rupees(total()), strong = true)
+        }, 12)
+        sheet.button("Yes, place order") {
+            if (DeliveryLocation.selected(this) != target) statusText.snack("Your location changed. Please review and confirm again.")
+            else if (deliveryQuoteReady) submitOrder()
+            true
+        }.button("Edit details", "text") { true }.show()
+    }
 
     private fun submitOrder() {
-
-        if (!checkoutValid || !deliveryQuoteReady || submittingOrder || orderCompleted) {
-            return
-        }
-
-        val address = addressInput.text.toString().trim()
-
-        if (address.length < 20 || address.length > 500) {
-            addressInput.error =
-                "Enter a complete delivery address (20–500 characters)"
-            return
-        }
-
+        if (!checkoutValid || !deliveryQuoteReady || submittingOrder || orderCompleted || addressProblem()) return
         val restaurantId = CartStorage.getRestaurantId(this)
         val savedItems = CartStorage.load(this)
-
+        // The place chosen on the map is the destination, not a new GPS fix.
+        val target = place
         if (restaurantId.isNullOrBlank() || savedItems.isEmpty()) {
-            showError("Your cart is empty")
+            showError("Your cart is empty", false)
             return
         }
-
-        val items = savedItems.map { item ->
-            mapOf(
-                "itemId" to item.id,
-                "quantity" to item.quantity
-            )
-        }
-
-        // The map pin chosen on Home is the delivery destination, not a new GPS fix.
-        val latitude = selectedLatitude
-        val longitude = selectedLongitude
-        if (latitude == null || longitude == null ||
-            !latitude.isFinite() || !longitude.isFinite() ||
-            latitude !in -90.0..90.0 || longitude !in -180.0..180.0 ||
-            selectedNickname.isBlank() || selectedArea.isBlank()) {
-            Toast.makeText(this, "Select a valid delivery location on Home.", Toast.LENGTH_LONG).show()
+        if (target == null || target.area.isBlank()) {
+            statusText.snack("Choose a delivery place first.")
             return
         }
-        val latestPrefs = getSharedPreferences("revon_delivery_location", MODE_PRIVATE)
-        if (latestPrefs.getString("latitude", null)?.toDoubleOrNull() != latitude ||
-            latestPrefs.getString("longitude", null)?.toDoubleOrNull() != longitude ||
-            latestPrefs.getString("nickname", null) != selectedNickname) {
-            Toast.makeText(this, "Location changed. Please review checkout again.", Toast.LENGTH_LONG).show()
-            refreshSelectedLocation()
-            return
-        }
-
+        SavedAddresses.set(this, target.nickname, addressInput.text.toString().trim())
         val requestData = hashMapOf<String, Any>(
             "restaurantId" to restaurantId,
-            "deliveryAddress" to address,
+            "deliveryAddress" to fullAddress(),
             "deliveryLocation" to mapOf(
-                "latitude" to latitude,
-                "longitude" to longitude,
-                "nickname" to selectedNickname,
-                "area" to selectedArea
+                "latitude" to target.latitude,
+                "longitude" to target.longitude,
+                "nickname" to target.nickname,
+                "area" to target.area
             ),
             "submissionId" to submissionId,
-            "items" to items
+            "items" to savedItems.map { mapOf("itemId" to it.id, "quantity" to it.quantity) }
         )
-
-        submittingOrder = true
-        placeOrderButton.isEnabled = false
-        statusText.text = "Placing your order securely..."
-
-        functions
-            .getHttpsCallable("placeOrder")
-            .call(requestData)
+        setSubmitting(true)
+        functions.getHttpsCallable("placeOrder").call(requestData)
             .addOnSuccessListener { result ->
-
-                submittingOrder = false
-
+                setSubmitting(false)
                 val response = result.data as? Map<*, *>
                 val orderId = response?.get("orderId") as? String
-                val total = response?.get("total") as? Number
-
                 if (orderId.isNullOrBlank()) {
-                    statusText.text = "Invalid server response"
-                    placeOrderButton.isEnabled = checkoutValid && deliveryQuoteReady
+                    statusText.text = "We could not confirm your order. You may retry safely."
                     return@addOnSuccessListener
                 }
-
                 orderCompleted = true
-                placeOrderButton.isEnabled = false
-                addressInput.isEnabled = false
-
+                completedOrderId = orderId
+                completedTotal = (response["total"] as? Number)?.toDouble() ?: total()
                 // Clear the saved cart only after server confirmation.
-                CartStorage.clear(this)
+                Cart.clear(this)
                 setResult(RESULT_OK)
-
-                val totalMessage = if (total != null) {
-                    "₹${money(total.toDouble())}"
-                } else {
-                    "Confirmed"
-                }
-
-                statusText.text =
-                    "Order placed successfully!\n" +
-                            "Order ID: $orderId\n" +
-                            "Total: $totalMessage\n" +
-                            "Payment: Cash on Delivery"
-
-                Toast.makeText(
-                    this,
-                    "REVON order placed successfully!",
-                    Toast.LENGTH_LONG
-                ).show()
+                showCompleted()
             }
             .addOnFailureListener { error ->
-
-                submittingOrder = false
-                placeOrderButton.isEnabled = checkoutValid && deliveryQuoteReady
-
-                val message =
-                    if (error is FirebaseFunctionsException) {
-                        "${error.code}: ${error.message}"
-                    } else {
-                        error.localizedMessage ?: "Unknown error"
-                    }
-
-                statusText.text =
-                    "Order could not be confirmed: $message"
-
-                Toast.makeText(
-                    this,
-                    "Order not confirmed. You may retry.",
-                    Toast.LENGTH_LONG
-                ).show()
+                setSubmitting(false)
+                val refused = (error as? FirebaseFunctionsException)?.code == FirebaseFunctionsException.Code.FAILED_PRECONDITION
+                // Without an answer we cannot say it failed; the same submission ID makes retrying safe.
+                statusText.text = if (refused) "Order not placed. ${error.localizedMessage.orEmpty()}"
+                else "We could not confirm your order: ${error.localizedMessage ?: "no connection"}. You can retry safely."
+                // Stock, price or opening changed: verify again instead of inviting a blind retry.
+                if (refused) offer("Check again") { validateCheckout() }
             }
     }
 
+    private fun setSubmitting(value: Boolean) {
+        submittingOrder = value
+        if (isDestroyed) return
+        placeOrderButton.isEnabled = !value && checkoutValid && deliveryQuoteReady
+        placeOrderButton.text = if (value) "Placing your order…" else "Place order  •  ${Money.rupees(total())}"
+        addressInput.isEnabled = !value
+        noteInput.isEnabled = !value
+        if (value) statusText.text = "Please keep this screen open"
+    }
+
+    private fun showCompleted() {
+        findViewById<View>(R.id.checkoutScroll).show(false)
+        findViewById<View>(R.id.checkoutBottom).show(false)
+        findViewById<View>(R.id.checkoutDone).show(true)
+        findViewById<TextView>(R.id.screenTitle).text = ""
+        findViewById<View>(R.id.checkoutDoneIcon).pulse()
+        findViewById<TextView>(R.id.checkoutDoneText).text =
+            "Order #${completedOrderId.takeLast(8).uppercase()}\nPay ${Money.rupees(completedTotal)} in cash when it arrives."
+    }
 }
