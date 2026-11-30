@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#080808"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="24dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="REVON"
+            android:textColor="#FDD103"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginTop="20dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="REGISTER YOUR RESTAURANT"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:layout_marginTop="12dp"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Create your restaurant profile. Your restaurant will become available after Super Admin approval."
+            android:textColor="#AAAAAA"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="28dp"/>
+
+        <EditText
+            android:id="@+id/restaurantNameInput"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:hint="Restaurant Name"
+            android:inputType="textCapWords"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
+            android:backgroundTint="#FDD103"/>
+
+        <EditText
+            android:id="@+id/ownerNameInput"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="14dp"
+            android:hint="Owner Name"
+            android:inputType="textPersonName"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
+            android:backgroundTint="#FDD103"/>
+
+        <EditText
+            android:id="@+id/restaurantPhoneInput"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="14dp"
+            android:hint="10-digit Mobile Number"
+            android:inputType="phone"
+            android:maxLength="10"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
+            android:backgroundTint="#FDD103"/>
+
+        <EditText
+            android:id="@+id/restaurantAddressInput"
+            android:layout_width="match_parent"
+            android:layout_height="110dp"
+            android:layout_marginTop="14dp"
+            android:hint="Complete Restaurant Address"
+            android:inputType="textCapSentences|textMultiLine"
+            android:gravity="top"
+            android:paddingTop="14dp"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
+            android:backgroundTint="#FDD103"/>
+
+        <EditText
+            android:id="@+id/restaurantCuisineInput"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="14dp"
+            android:hint="Cuisine (e.g. South Indian, Chinese)"
+            android:inputType="textCapWords"
+            android:singleLine="true"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#888888"
+            android:backgroundTint="#FDD103"/>
+
+
+        <Button
+            android:id="@+id/selectRestaurantLocationButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="24dp"
+            android:text="SELECT RESTAURANT LOCATION"
+            android:textColor="#000000"
+            android:textStyle="bold"
+            android:backgroundTint="#FDD103"/>
+
+        <TextView
+            android:id="@+id/selectedRestaurantLocationText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="Restaurant location not selected"
+            android:textColor="#AAAAAA"
+            android:textSize="13sp"
+            android:gravity="center"/>
+
+
+        <Button
+            android:id="@+id/submitRestaurantButton"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="32dp"
+            android:text="SUBMIT FOR APPROVAL"
+            android:textColor="#000000"
+            android:textStyle="bold"
+            android:backgroundTint="#FDD103"/>
+
+        <TextView
+            android:id="@+id/registrationStatusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:textColor="#FDD103"
+            android:textSize="14sp"
+            android:gravity="center"/>
+
+    </LinearLayout>
+
+</ScrollView>

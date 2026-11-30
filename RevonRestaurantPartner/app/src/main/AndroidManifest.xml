@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+    <uses-permission
+        android:name="android.permission.ACCESS_FINE_LOCATION" />
+
+    <uses-permission
+        android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.RevonRestaurantPartner">
+
+        <!-- Google Maps API Configuration -->
+
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="${MAPS_API_KEY}" />
+
+        <!-- Main Activity -->
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+        </activity>
+
+        <!-- Restaurant Registration -->
+
+        <activity
+            android:name=".RestaurantRegistrationActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Restaurant Location Picker -->
+
+        <activity
+            android:name=".RestaurantLocationPickerActivity"
+            android:exported="false" />
+
+        <!-- Restaurant Dashboard -->
+
+        <activity
+            android:name=".RestaurantDashboardActivity"
+            android:exported="false" />
+
+        <!-- Order Management -->
+
+        <activity
+            android:name=".IncomingOrdersActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".AcceptedOrdersActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".PreparingOrdersActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ReadyForPickupOrdersActivity"
+            android:exported="false" />
+
+        <!-- Menu & Inventory Management -->
+
+        <activity
+            android:name=".MenuInventoryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.RevonRestaurantPartner.Menu" />
+
+        <activity
+            android:name=".DishEditorActivity"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
+            android:exported="false"
+            android:theme="@style/Theme.RevonRestaurantPartner.Menu"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".InventoryHistoryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.RevonRestaurantPartner.Menu" />
+
+        <!-- Firebase Cloud Messaging -->
+
+        <service
+            android:name=".RevonMessagingService"
+            android:exported="false">
+
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT" />
+            </intent-filter>
+
+        </service>
+
+    </application>
+
+</manifest>

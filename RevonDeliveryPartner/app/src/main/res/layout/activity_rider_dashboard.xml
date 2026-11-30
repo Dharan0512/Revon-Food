@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#0A0A0A" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="REVON  •  DELIVERY PARTNER" android:textColor="#FDD103" android:textSize="24sp" android:textStyle="bold" />
+<TextView android:id="@+id/tvRiderName" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="25dp" android:text="Loading..." android:textColor="#FFFFFF" android:textSize="25sp" android:textStyle="bold" />
+<TextView android:id="@+id/tvRiderReference" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Reference" android:textColor="#FDD103" android:textSize="15sp" />
+<TextView android:id="@+id/tvKycStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="KYC" android:textColor="#FDD103" android:textSize="15sp" />
+<TextView android:id="@+id/tvOnlineStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="24dp" android:text="● OFFLINE" android:textColor="#FFFFFF" android:textSize="23sp" android:textStyle="bold" />
+<TextView android:id="@+id/tvAvailability" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Availability: loading" android:textColor="#AAAAAA" android:textSize="14sp" />
+<Button android:id="@+id/btnGoOnline" android:layout_width="match_parent" android:layout_height="55dp" android:layout_marginTop="14dp" android:backgroundTint="#FDD103" android:text="GO ONLINE" android:textColor="#000000" android:textStyle="bold" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="22dp" android:text="DELIVERY OPERATIONS" android:textColor="#FFFFFF" android:textSize="18sp" android:textStyle="bold" />
+<Button android:id="@+id/btnMyDeliveries" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="12dp" android:backgroundTint="#FDD103" android:text="MY DELIVERIES" android:textColor="#000000" />
+<Button android:id="@+id/btnHistory" android:layout_width="match_parent" android:layout_height="52dp" android:backgroundTint="#252525" android:text="DELIVERY HISTORY" android:textColor="#FFFFFF" />
+<Button android:id="@+id/btnRefresh" android:layout_width="match_parent" android:layout_height="52dp" android:backgroundTint="#252525" android:text="REFRESH ORDERS" android:textColor="#FFFFFF" />
+<TextView android:id="@+id/tvOrderSummary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:text="Checking assignments..." android:textColor="#AAAAAA" android:textSize="14sp" />
+<Button android:id="@+id/btnLogout" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="28dp" android:backgroundTint="#222222" android:text="SIGN OUT" android:textColor="#FFFFFF" />
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:text="Rider location is shared with REVON while online for dispatch and delivery." android:textColor="#999999" android:textSize="12sp" />
+</LinearLayout>
+</ScrollView>

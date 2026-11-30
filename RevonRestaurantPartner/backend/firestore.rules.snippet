@@ -1,0 +1,15 @@
+// Merge into the existing "match /restaurants/{restaurantId}" block. Do not replace the
+// live rules file with this. If a broader rule (for example /{document=**}) already
+// allows these paths, that rule must be narrowed: Firestore allows a request when ANY
+// matching rule allows it. All writes below come from Cloud Functions, which skip rules.
+
+match /menuItems/{itemId} {
+  // Keep your existing "allow read" line for customers.
+  allow write: if false;
+}
+match /stockAdjustments/{id} {
+  allow read, write: if false;   // Partners read it through getStockHistory.
+}
+match /archivedMenuItems/{id} {
+  allow read, write: if false;
+}

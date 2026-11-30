@@ -1,0 +1,10 @@
+// Local emulator only. Not the live rules; never deploy this file.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{db}/documents {
+    match /restaurants/{id} {
+      allow read: if request.auth != null;
+      match /menuItems/{item} { allow read: if request.auth != null; }
+    }
+  }
+}

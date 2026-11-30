@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/checkoutRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#FFFFFF"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/checkoutBackButton"
+        android:layout_width="wrap_content"
+        android:layout_height="48dp"
+        android:gravity="center_vertical"
+        android:text="← Back"
+        android:textColor="#111111"
+        android:textSize="18sp"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Checkout"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#111111"/>
+
+    <TextView
+        android:id="@+id/checkoutStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="18dp"
+        android:text="Checking your order..."
+        android:textSize="15sp"
+        android:textColor="#666666"/>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:id="@+id/checkoutItemsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:orientation="vertical"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Delivery Address"
+                android:textSize="19sp"
+                android:textStyle="bold"
+                android:textColor="#111111"/>
+
+            <TextView
+                android:id="@+id/checkoutSelectedLocationText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:padding="14dp"
+                android:background="#FFF8D6"
+                android:text="Checking selected delivery location..."
+                android:textSize="15sp"
+                android:textColor="#111111" />
+            <Button
+                android:id="@+id/useCurrentLocationButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:minHeight="52dp"
+                android:text="Change Delivery Location on Home"
+                android:textAllCaps="false"
+                android:backgroundTint="#FDD103"
+                android:textColor="#111111"
+                android:enabled="true"/>
+
+            <Button
+                android:id="@+id/selectLocationOnMapButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:minHeight="52dp"
+                android:text="Choose Saved Place / Map on Home"
+                android:textAllCaps="false"
+                android:backgroundTint="#FDD103"
+                android:textColor="#111111"
+                android:enabled="true"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Your selected map location is not a house address. Enter the exact flat/house number, building, street, area, city and 6-digit PIN code below."
+                android:textColor="#666666"
+                android:textSize="13sp"/>
+
+            <EditText
+                android:id="@+id/deliveryAddressInput"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:minHeight="110dp"
+                android:gravity="top|start"
+                android:padding="14dp"
+                android:backgroundTint="#FDD103"
+                android:hint="Enter house number, street, area, city and PIN code"
+                android:inputType="textMultiLine"
+                android:maxLines="5"
+                android:textSize="15sp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Payment Method"
+                android:textColor="#111111"
+                android:textSize="19sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:padding="14dp"
+                android:background="#FFF8D6"
+                android:text="Cash on Delivery — Test Mode"
+                android:textColor="#111111"
+                android:textSize="15sp"/>
+
+        </LinearLayout>
+
+    </ScrollView>
+
+    <TextView
+        android:id="@+id/checkoutTotalText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="16dp"
+        android:background="#FFF8D6"
+        android:text="Verified subtotal: —"
+        android:textColor="#111111"
+        android:textSize="20sp"
+        android:textStyle="bold"/>
+
+    <Button
+        android:id="@+id/placeOrderButton"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:backgroundTint="#FDD103"
+        android:text="Place Order"
+        android:textAllCaps="false"
+        android:textColor="#111111"
+        android:enabled="false"/>
+
+</LinearLayout>

@@ -1,0 +1,451 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/editorRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/menu_background">
+
+    <ScrollView
+        android:id="@+id/editorScroll"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/editorForm"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="22dp"
+            android:paddingEnd="22dp"
+            android:paddingBottom="28dp">
+
+            <TextView
+                android:id="@+id/editorBack"
+                android:layout_width="wrap_content"
+                android:layout_height="48dp"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:paddingEnd="16dp"
+                android:text="← Back"
+                android:textColor="@color/menu_text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="REVON PARTNER"
+                android:textColor="@color/menu_accent"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/editorTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:accessibilityHeading="true"
+                android:textColor="@color/menu_text"
+                android:textSize="29sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/editorImage"
+                android:layout_width="match_parent"
+                android:layout_height="190dp"
+                android:layout_marginTop="16dp"
+                android:background="@color/menu_field"
+                android:contentDescription="Dish image preview"
+                android:scaleType="centerCrop"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium" />
+
+            <TextView
+                android:id="@+id/editorImageStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:accessibilityLiveRegion="polite"
+                android:text="JPG, PNG or WebP, up to 15 MB. It is resized before upload."
+                android:textColor="@color/menu_text_muted"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/editorPickImage"
+                    style="@style/Widget.Revon.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Choose Image" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/editorRemoveImage"
+                    style="@style/Widget.Revon.Outlined"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="Remove Image"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Widget.Revon.Section"
+                android:text="Dish details" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/dishNameInputLayout"
+                style="@style/Widget.Revon.Field"
+                android:hint="Dish name *">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/dishNameInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapWords"
+                    android:maxLength="100" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/dishDescriptionInputLayout"
+                style="@style/Widget.Revon.Field"
+                android:hint="Description">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/dishDescriptionInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="top|start"
+                    android:minLines="3"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapSentences|textMultiLine"
+                    android:maxLength="500" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/dishCategoryInputLayout"
+                style="@style/Widget.Revon.Field.Dropdown"
+                android:hint="Category *"
+                app:helperText="Pick one or type a new category">
+
+                <com.google.android.material.textfield.MaterialAutoCompleteTextView
+                    android:id="@+id/dishCategoryInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="textCapWords"
+                    android:maxLength="50" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/dishFoodTypeLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:text="Food type *"
+                android:textColor="@color/menu_text"
+                android:textSize="15sp" />
+
+            <RadioGroup
+                android:id="@+id/dishFoodType"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/dishFoodVeg"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="Veg" />
+
+                <RadioButton
+                    android:id="@+id/dishFoodNonVeg"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="Non-Veg" />
+
+                <RadioButton
+                    android:id="@+id/dishFoodEgg"
+                    android:layout_width="0dp"
+                    android:layout_height="48dp"
+                    android:layout_weight="1"
+                    android:text="Egg" />
+            </RadioGroup>
+
+            <TextView
+                style="@style/Widget.Revon.Section"
+                android:text="Price" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/dishPriceInputLayout"
+                style="@style/Widget.Revon.Field"
+                android:hint="Price (₹) *">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/dishPriceInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:maxLength="9" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/dishDiscountInputLayout"
+                style="@style/Widget.Revon.Field"
+                android:hint="Discounted price (₹)"
+                app:helperText="Optional. Customers pay this price when it is set.">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/dishDiscountInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="numberDecimal"
+                    android:maxLength="9" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Widget.Revon.Section"
+                android:text="Stock" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/dishQuantityInputLayout"
+                style="@style/Widget.Revon.Field"
+                android:hint="Available quantity"
+                app:helperText="Leave empty to sell without a stock limit">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/dishQuantityInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="number"
+                    android:maxLength="6" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/dishQuantityNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text=""
+                android:textColor="@color/menu_text_muted"
+                android:textSize="13sp" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/dishThresholdInputLayout"
+                style="@style/Widget.Revon.Field"
+                android:hint="Low-stock threshold"
+                app:helperText="Shows Low Stock at or below this quantity">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/dishThresholdInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="number"
+                    android:maxLength="6" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                style="@style/Widget.Revon.Section"
+                android:text="Availability" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/dishEnabled"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="Available for ordering"
+                android:textColor="@color/menu_text"
+                android:textSize="16sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="When off, the dish stays off even after you add stock. Turn it back on yourself."
+                android:textColor="@color/menu_text_muted"
+                android:textSize="13sp" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Serve only during (none ticked means all day):"
+                android:textColor="@color/menu_text_muted"
+                android:textSize="13sp" />
+
+            <CheckBox
+                android:id="@+id/dishMealBreakfast"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Breakfast (7–11 am)"
+                android:textColor="@color/menu_text" />
+
+            <CheckBox
+                android:id="@+id/dishMealLunch"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Lunch (11 am–4 pm)"
+                android:textColor="@color/menu_text" />
+
+            <CheckBox
+                android:id="@+id/dishMealDinner"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Dinner (6–11 pm)"
+                android:textColor="@color/menu_text" />
+
+            <TextView
+                style="@style/Widget.Revon.Section"
+                android:text="Variants and add-ons" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Saved with the dish. The customer app cannot order variants or add-ons yet, so customers see the main price."
+                android:textColor="@color/menu_text_muted"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:id="@+id/dishVariants"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/dishAddVariant"
+                style="@style/Widget.Revon.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Add Variant (Half, Full, Large…)" />
+
+            <LinearLayout
+                android:id="@+id/dishAddOns"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/dishAddAddOn"
+                style="@style/Widget.Revon.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:text="Add Add-on (Extra cheese…)" />
+
+            <TextView
+                style="@style/Widget.Revon.Section"
+                android:text="More" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/dishSkuInputLayout"
+                style="@style/Widget.Revon.Field"
+                android:hint="Item code / SKU">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/dishSkuInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="textCapCharacters"
+                    android:maxLength="40" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/dishPrepInputLayout"
+                style="@style/Widget.Revon.Field"
+                android:hint="Preparation time (minutes)">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/dishPrepInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="number"
+                    android:maxLength="3" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/dishOrderInputLayout"
+                style="@style/Widget.Revon.Field"
+                android:hint="Display order"
+                app:helperText="Lower numbers come first in this app">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/dishOrderInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:inputType="number"
+                    android:maxLength="5" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/editorError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:accessibilityLiveRegion="assertive"
+                android:textColor="@color/menu_status_out_of_stock"
+                android:textSize="15sp"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/editorSave"
+                style="@style/Widget.Revon.Primary"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:text="Save Dish" />
+        </LinearLayout>
+    </ScrollView>
+
+    <LinearLayout
+        android:id="@+id/editorLoading"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Loading dish"
+        android:orientation="vertical"
+        android:paddingStart="22dp"
+        android:paddingEnd="22dp" />
+
+    <LinearLayout
+        android:id="@+id/editorLoadError"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="28dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/editorLoadErrorText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:textColor="@color/menu_text"
+            android:textSize="16sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/editorRetry"
+            style="@style/Widget.Revon.Primary"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Try Again" />
+    </LinearLayout>
+</FrameLayout>
