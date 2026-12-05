@@ -11,9 +11,6 @@ import android.os.Build
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
-import com.google.firebase.auth.FirebaseAuth
-import com.google.firebase.functions.FirebaseFunctions
-import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
 
@@ -28,25 +25,12 @@ class RevonMessagingService : FirebaseMessagingService() {
                 activity.requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 610)
             }
         }
-        fun registerCurrentToken() {
-            if (FirebaseAuth.getInstance().currentUser == null) return
-            FirebaseMessaging.getInstance().token.addOnSuccessListener { token ->
-                registerToken(token)
-            }.addOnFailureListener { Log.e(TAG, "Token retrieval failed", it) }
-        }
-        private fun registerToken(token: String) {
-            if (FirebaseAuth.getInstance().currentUser == null) return
-            FirebaseFunctions.getInstance("asia-south1")
-                .getHttpsCallable("registerRestaurantFcmToken")
-                .call(mapOf("restaurantId" to "restaurant_001", "token" to token))
-                .addOnSuccessListener { Log.d(TAG, "Device registered for notifications") }
-                .addOnFailureListener { Log.e(TAG, "Registration failed", it) }
-        }
     }
 
     override fun onNewToken(token: String) {
         super.onNewToken(token)
-        registerToken(token)
+        // For the restaurant this owner was last verified for, never a fixed one.
+        PartnerSession.onTokenRefreshed(this, token)
     }
 
     override fun onMessageReceived(message: RemoteMessage) {

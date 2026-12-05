@@ -99,13 +99,16 @@ class MenuInventoryFlowTest {
         setOwner(uid)
     }
 
-    private fun setOwner(owner: String) {
+    private fun setOwner(owner: String, approved: Boolean = true) {
         val name = "projects/demo-revon/databases/(default)/documents/restaurants/$R_ID"
         http(
             "POST", "$DOCS:commit",
-            """{"writes":[{"update":{"name":"$name","fields":{"ownerUid":{"stringValue":"$owner"},"name":{"stringValue":"Test Kitchen"},"isApproved":{"booleanValue":true},"isOpen":{"booleanValue":true}}}}]}"""
+            """{"writes":[{"update":{"name":"$name","fields":{"ownerUid":{"stringValue":"$owner"},"name":{"stringValue":"Test Kitchen"},"isApproved":{"booleanValue":$approved},"isOpen":{"booleanValue":true}}}}]}"""
         )
     }
+
+    /** Token documents the server's push code reads for this restaurant. */
+    private fun tokens(): String = http("GET", "$DOCS/restaurants/$R_ID/notificationTokens")
 
     private fun addDish(name: String, quantity: Int?, vararg extra: Pair<String, Any?>): String =
         Tasks.await(
@@ -417,5 +420,38 @@ class MenuInventoryFlowTest {
             onView(withId(R.id.editorBack)).perform(scrollTo(), click())
             seen("Discard changes?")
         }
+    }
+
+    @Test fun refreshedTokenGoesToTheVerifiedRestaurant() {
+        val context = instrumentation.targetContext
+        PartnerSession.clear(context)
+        // Opening the sign-in screen verifies the owner and remembers the restaurant.
+        launch<MainActivity>().use {
+            eventually("verified") { PartnerSession.restaurantFor(context, uid) == R_ID }
+        }
+        val token = "test-token_" + "a".repeat(40)
+        PartnerSession.onTokenRefreshed(context, token)
+        eventually("registered") { tokens().contains(token) }
+        val hash = java.security.MessageDigest.getInstance("SHA-256").digest(token.toByteArray())
+            .joinToString("") { "%02x".format(it) }
+        assertTrue(tokens().contains("notificationTokens/$hash"))
+        assertTrue(tokens().contains(uid))
+    }
+
+    @Test fun nothingIsRegisteredWithoutAVerifiedRestaurant() {
+        val context = instrumentation.targetContext
+        // Another account's saved restaurant must not be used.
+        PartnerSession.save(context, "someone-else", R_ID)
+        PartnerSession.onTokenRefreshed(context, "test-token_" + "b".repeat(40))
+        // An unapproved restaurant is forgotten at the next sign-in check.
+        setOwner(uid, approved = false)
+        PartnerSession.save(context, uid, R_ID)
+        launch<MainActivity>().use {
+            eventually("forgotten") { PartnerSession.restaurantFor(context, uid) == null }
+        }
+        PartnerSession.onTokenRefreshed(context, "test-token_" + "c".repeat(40))
+        Thread.sleep(3000)
+        assertTrue(!tokens().contains("test-token_"))
+        PartnerSession.clear(context)
     }
 }

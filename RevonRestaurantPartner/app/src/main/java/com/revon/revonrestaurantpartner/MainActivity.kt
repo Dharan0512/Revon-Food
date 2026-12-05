@@ -19,7 +19,6 @@ import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.GoogleAuthProvider
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Source
-import com.google.firebase.functions.FirebaseFunctions
 import com.google.firebase.messaging.FirebaseMessaging
 import kotlinx.coroutines.launch
 
@@ -184,6 +183,7 @@ class MainActivity : AppCompatActivity() {
         val user = auth.currentUser
 
         if (user == null) {
+            PartnerSession.clear(this)
             signInButton.text = "Sign in with Google"
             signInButton.isEnabled = true
             return
@@ -199,6 +199,9 @@ class MainActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed || auth.currentUser?.uid != user.uid) return@addOnSuccessListener
                 val owned = snapshot.documents
                 val approved = owned.filter { it.getBoolean("isApproved") == true }
+                // Remember the restaurant only while exactly one is verified for this owner.
+                if (approved.size == 1) PartnerSession.save(this, user.uid, approved.single().id)
+                else PartnerSession.clear(this)
                 when {
                     owned.isEmpty() -> {
                         restaurantId = ""
@@ -326,21 +329,7 @@ class MainActivity : AppCompatActivity() {
                     return@addOnSuccessListener
                 }
 
-                FirebaseFunctions.getInstance("asia-south1")
-                    .getHttpsCallable("registerRestaurantFcmToken")
-                    .call(mapOf("restaurantId" to restaurantId, "token" to token))
-                    .addOnSuccessListener { result ->
-                        val response = result.data as? Map<*, *>
-                        if (response?.get("success") == true &&
-                            response["registered"] == true) {
-                            Log.d("REVON_FCM", "Restaurant FCM token registered successfully")
-                        } else {
-                            Log.w("REVON_FCM", "Token registration returned an unexpected response")
-                        }
-                    }
-                    .addOnFailureListener { error ->
-                        Log.e("REVON_FCM", "Restaurant FCM token registration failed", error)
-                    }
+                PartnerSession.registerToken(restaurantId, token)
             }
             .addOnFailureListener { error ->
                 Log.e("REVON_FCM", "Unable to retrieve FCM token", error)
