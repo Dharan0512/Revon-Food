@@ -1,0 +1,34 @@
+/* Tailwind's theme and utilities, without its preflight reset: the design kit (public/assets/system.css,
+   linked in layout.tsx) is the page's one base, and it already resets margins, lists and images.
+   The kit's stylesheets are unlayered, so they win over these layers wherever both set a property;
+   Tailwind is used for the drawn app screens, which the kit leaves to page CSS. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Tailwind reads class names only from our own code. The kit's files (public/assets) use plain class
+   names Tailwind also knows (blur, ring, outline, table, container), and the kit's grid placement
+   start-N is a Tailwind inset utility of the same name: generated, it would shift the kit's columns. */
+@source not "../../public";
+@source not inline("start-{1..12}");
+
+/* Revon's colours as Tailwind colours, read from the kit's tokens (public/assets/revon.css) so the two
+   never drift apart: bg-brand, text-ink, border-line ... */
+@theme inline {
+  --color-ink: var(--p-ink);
+  --color-paper: var(--p-bg);
+  --color-surface: var(--p-surface);
+  --color-muted: var(--p-muted);
+  --color-brand: var(--p-accent);
+  --color-brand-ink: var(--p-accent-ink);
+  --color-line: color-mix(in oklab, var(--p-ink) 10%, transparent);
+  /* the customer app's food-type marks and states (colors.xml) */
+  --color-veg: #16834a;
+  --color-nonveg: #dc3545;
+  --color-egg: #b7791f;
+  /* the restaurant partner app's dark palette */
+  --color-partner: #101010;
+  --color-partner-card: #1d1d1d;
+  --color-partner-yellow: #fdd103;
+  --font-ui: var(--font-text);
+}

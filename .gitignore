@@ -117,6 +117,7 @@ web_modules/
 # Next.js build output
 .next
 out
+.taste-skill
 
 # Nuxt.js build / generate output
 .nuxt
