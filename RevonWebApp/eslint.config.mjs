@@ -26,6 +26,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The design kit's own files: copied as they are and never edited (SKILL.md, Never).
     "public/assets/**",
+    // The design checks' working folders: their Chrome profile and screenshots.
+    ".taste-skill/**",
+    "shots/**",
   ]),
 ]);
 

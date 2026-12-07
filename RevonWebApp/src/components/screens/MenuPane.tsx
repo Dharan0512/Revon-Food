@@ -42,7 +42,7 @@ export default function MenuPane() {
       <div className="flex flex-col">
         {dishes.map((d) => (
           <div key={d.name} className={`flex items-center gap-4 border-b border-line px-6 py-3 ${d.state === "out" || d.state === "off" ? "text-muted" : ""}`}>
-            <Dish k={d.photo} className={`size-14 shrink-0 rounded-lg ${d.state === "out" ? "opacity-50 grayscale" : ""}`} />
+            <Dish k={d.photo} thumb className={`size-14 shrink-0 rounded-lg ${d.state === "out" ? "opacity-50 grayscale" : ""}`} />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 font-medium"><Veg />{d.name}</div>
               <div className="mt-0.5 flex items-baseline gap-2 text-[12px]">

@@ -47,7 +47,7 @@ export default function CustomerHome() {
         {restaurantsNearby.map((r, i) => (
           <div key={r.name} className={i === 0 ? "max-sm:hidden" : "max-lg:hidden"}>
             <div className="relative overflow-hidden rounded-xl">
-              <Dish k={r.photo} className="h-[112px] w-full" eager />
+              <Dish k={r.photo} className="h-[112px] w-full" />
               {r.offer && (
                 <span className="absolute left-2 top-2 rounded-full bg-brand px-2 py-0.5 text-[11px] font-semibold text-brand-ink">{r.offer}</span>
               )}

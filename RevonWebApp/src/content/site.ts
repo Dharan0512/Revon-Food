@@ -68,7 +68,7 @@ export const ordering = {
   cards: [
     {
       title: "Tracks your order in 7 steps",
-      body: "Placed, accepted, preparing, ready, picked up, out for delivery, delivered. The list moves as the kitchen and rider do.",
+      body: "Each step is ticked off as it happens, from placed to delivered.",
     },
     {
       title: "Sends a note at every step",

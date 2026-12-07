@@ -18,7 +18,7 @@ export default function Closing({ credits }: { credits: React.ReactNode }) {
         <div className="closing__links">
           <div className="grid">
             <div className="span-4 stack-4">
-              <Logo />
+              <Logo lazy />
               <p className="footer__lede">{closing.lede}</p>
             </div>
             {closing.columns.map((col) => (

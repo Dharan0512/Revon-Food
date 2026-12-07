@@ -108,11 +108,12 @@
 #fees .rv-bill { --fit-max: 400px; --ax: max(24px, 50% - 200px); --ay: 40px; --ay-sm: 24px; }
 #fees .rv-fee { --bx: 24px; --by: calc(100% - 460px); }
 /* a tablet: the split stacks, and the bill's frame takes what the screen leaves under the words (as .frame--fill
-   does), so the section stays one screen; the fee card sits 24px over the frame's foot */
+   does), so the section stays one screen. The frame is short there, and the fee card would cover the bill's total:
+   the bill alone, as system.css shows it from 1024 to 1279 and on a phone */
 @media (min-width: 640px) and (max-width: 1023px) {
   #fees > .wrap > .grid { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: var(--s-6); }
   #fees .frame { flex: 1 1 0; --ratio: 0px; min-height: 280px; }
-  #fees .rv-fee { --by: 24px; }
+  #fees .rv-fee { display: none; }
 }
 
 /* ---------------------------------------------------------------- the rider dispatch diagram: the rest of the screen */
